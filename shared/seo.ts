@@ -21,7 +21,7 @@ export const SITE_NAME = "Rocko";
 export const SITE_TAGLINE = "The launch and feedback layer for developer products";
 export const CONTACT_EMAIL = "hello@askrocko.com";
 /** Bump when marketing copy changes; feeds schema dateModified and AI manifests. */
-export const SITE_UPDATED = "2026-11-11";
+export const SITE_UPDATED = "2026-12-11";
 
 /**
  * Signals that tell search engines "Rocko" is a product/brand, not a typo
@@ -46,7 +46,7 @@ export type RouteMeta = {
 /** Indexable marketing routes, keyed by their normalised path. */
 export const PUBLIC_ROUTES: Record<string, RouteMeta> = {
   "/": {
-    title: "Rocko | AI Chat Assistant",
+    title: "Rocko Browser",
     description:
       "Rocko is an AI assistant for research, writing and thinking through hard problems. Open a chat and ask anything.",
   },

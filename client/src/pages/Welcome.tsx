@@ -95,10 +95,11 @@ export default function Welcome() {
               }}
               transition={{ duration: 0.5, ease: ROCKO_EASE }}
             >
-              <h1 className="whitespace-nowrap text-[32px] font-medium leading-tight tracking-[-0.6px] text-foreground">
+              <h1 className="text-[32px] font-medium leading-tight tracking-[-0.6px] text-foreground">
                 {phase === "starting" ? (
                   <>
-                    Starting <span className="rocko-rainbow-text">Sandbox</span>
+                    Connecting to{" "}
+                    <span className="rocko-rainbow-text">Haroak servers</span>
                   </>
                 ) : phase === "welcome" ? (
                   <>
