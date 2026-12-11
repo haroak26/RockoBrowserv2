@@ -28,13 +28,7 @@ import { sql } from "drizzle-orm";
 import { randomBytes } from "crypto";
 import cookieParser from "cookie-parser";
 import { ensureCommunitySchema } from "./lib/community/schema";
-import {
-  AUTH_ORIGIN,
-  LEGACY_LAUNCHBOARD_HOST,
-  LEGACY_STACK_HOST,
-  LEGACY_WAITLINE_HOST,
-  STACK_HOST,
-} from "@shared/host";
+import { allowedAppOrigins } from "./lib/app-origins";
 
 declare module "http" {
   interface IncomingMessage {
@@ -60,29 +54,6 @@ export function createApp() {
   // own Pages project, so this browser Origin check keeps product sessions
   // off white-label origins even if the edge allowlist is misconfigured.
   const PRODUCT_AUTH_PREFIXES = ["/api/auth/", "/api/internal/"];
-  const allowedAppOrigins = (): Set<string> => {
-    const origins = new Set<string>();
-    const add = (value: string | undefined | null) => {
-      if (!value) return;
-      try {
-        const url = new URL(value.trim());
-        origins.add(url.origin);
-        if (!url.hostname.startsWith("www.")) {
-          origins.add(`${url.protocol}//www.${url.hostname}`);
-        }
-      } catch {
-        // Ignore malformed entries rather than locking everyone out.
-      }
-    };
-    add(process.env.PUBLIC_URL);
-    add(AUTH_ORIGIN);
-    add(`https://${STACK_HOST}`);
-    add(`https://${LEGACY_STACK_HOST}`);
-    add(`https://${LEGACY_WAITLINE_HOST}`);
-    add(`https://${LEGACY_LAUNCHBOARD_HOST}`);
-    for (const value of (process.env.APP_ORIGINS ?? "").split(",")) add(value);
-    return origins;
-  };
   app.use((req, res, next) => {
     // Local/dev/test servers accept any origin; production is locked down.
     if (process.env.NODE_ENV !== "production") return next();

@@ -34,7 +34,7 @@ what is required, what is optional, and where each variable belongs.
 - [ ] `ROCKO_LOCAL_USER` — Optional — Single-user no-auth owner (default `on`). The first API request creates/reuses `local@rocko.dev` and attaches it to the session. Set `off` to require sign-in.
 - [ ] `ROCKO_LOCAL_USER_EMAIL`, `ROCKO_LOCAL_USER_USERNAME` — Optional — Override the local owner identity (defaults `local@rocko.dev` / `local`).
 - [ ] `AUTH_ACCESS_REASON` — Required: Optional — Message shown on `/auth/unavailable` while auth is disabled.
-- [ ] `APP_ORIGINS` — Required: Optional — Extra origins allowed to call product auth.
+- [ ] `APP_ORIGINS` — Required: Optional — Extra origins allowed to call product auth. `haroak.com` is always trusted, and on Replit every domain in `REPLIT_DOMAINS` (the deployment URL and linked custom domains) is trusted automatically.
 
 ## Email (Resend)
 
