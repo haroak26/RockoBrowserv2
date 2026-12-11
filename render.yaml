@@ -1,0 +1,483 @@
+# Render Blueprint for the Rocko API.
+#
+# The frontend lives on Cloudflare Pages; this service serves the API under
+# /api/*. The Pages Function in functions/api/[[path]].ts forwards /api/* to
+# this service, so set the Pages project's API_ORIGIN env var to the URL of
+# this service. The URL is a placeholder until the Render service is created
+# in the Rocko account; never point Rocko at the Waitimo service.
+#
+# This Blueprint is for the Rocko account only. The `waitimo-api` service in
+# the Waitimo Render account is a separate deployment and must not be reused.
+#
+# Uploads (avatars, project logos) live in Neon Object Storage. Render builds
+# from this Git repository, so local-only
+# directories (node_modules, .local, .cache, .config, dist) are never uploaded.
+#
+# Create a Blueprint in the Render dashboard, point it at this repo, then fill
+# in the sync:false secrets. See .env.example for the full list of optional
+# keys (Resend, Stripe price ids, object storage, etc.).
+services:
+  - type: web
+    name: rocko-api
+    runtime: node
+    plan: free
+    autoDeploy: true
+    # Co-locate with the Neon database (Frankfurt / eu-central-1). Render's
+    # default is Oregon, which adds an Atlantic round trip per query.
+    region: frankfurt
+    # npm on Node 22 intermittently dies with "Exit handler never called!"
+    # (npm/cli#7669, #8931, #9245). The usual trigger is a nested `npm` process
+    # from a lifecycle script, which scripts/ensure-esbuild-platform.mjs no
+    # longer spawns. Install with a quiet log level, retry from a clean tree,
+    # then run the build with node directly so no npm process is involved after
+    # the install step.
+    buildCommand: (npm ci --include=dev --no-audit --no-fund --loglevel=error || (rm -rf node_modules && npm install --include=dev --no-audit --no-fund --loglevel=error) || (rm -rf node_modules && npm install --ignore-scripts --include=dev --no-audit --no-fund --loglevel=error)) && node scripts/ensure-esbuild-platform.mjs && BUILD_TARGET=server node --import tsx script/build.ts
+    startCommand: node dist/server/index.cjs
+    healthCheckPath: /api/health
+    # Rocko Code preview proxy. Cloudflare owns the DNS-only CNAME
+    # (preview.rocko.live → this service) and Render terminates TLS once the
+    # domain is attached here.
+    domains:
+      - preview.rocko.live
+    # The frontend is deployed by Cloudflare Pages, so skip API rebuilds when a
+    # push only touches the client bundle, Pages Functions or docs.
+    buildFilter:
+      ignoredPaths:
+        - "client/**"
+        - "functions/**"
+        - "docs/**"
+        - ".github/**"
+        - "wrangler.toml"
+        - "wrangler.tenant.toml"
+        - "wrangler.site.toml"
+        - "workers/**"
+        - "vite.tenant.config.ts"
+        - "vite.auth.config.ts"
+        - "*.md"
+        - "*.png"
+    envVars:
+      - key: NODE_VERSION
+        value: 22.22.0
+      # Keep npm's update/fund/audit chatter (and its background fetches) out of
+      # the build, which is another source of the exit-handler crash.
+      - key: NPM_CONFIG_UPDATE_NOTIFIER
+        value: "false"
+      - key: NPM_CONFIG_FUND
+        value: "false"
+      - key: NPM_CONFIG_AUDIT
+        value: "false"
+      - key: NPM_CONFIG_PROGRESS
+        value: "false"
+      - key: NODE_ENV
+        value: production
+      # The Vite bundle is served by Cloudflare Pages, not this service.
+      - key: SERVE_STATIC
+        value: "false"
+      # Public site URL used in emails, confirmation/referral links and OAuth
+      # redirects. Must be the domain visitors actually open. Product auth also
+      # refuses browser requests from any other origin.
+      - key: PUBLIC_URL
+        value: https://askrocko.com
+      # Standalone auth/onboarding deployment. Password-reset emails link here.
+      - key: AUTH_PUBLIC_URL
+        value: https://auth.askrocko.com
+      # Share the session between askrocko.com and auth.askrocko.com. Set "off"
+      # for host-only cookies on a self-hosted deployment.
+      - key: SESSION_COOKIE_DOMAIN
+        value: .askrocko.com
+      # Public base URL for the remote MCP server shown in Account → MCP.
+      - key: MCP_PUBLIC_URL
+        value: https://mcp.askrocko.com
+      # Optional static ChatGPT OAuth client. New ChatGPT MCP connections use
+      # CIMD + PKCE and do not need this secret.
+      - key: CHATGPT_OAUTH_CLIENT_ID
+        value: waitimo-chatgpt
+      - key: CHATGPT_OAUTH_CLIENT_SECRET
+        sync: false
+      - key: CHATGPT_OAUTH_SCOPE
+        value: read write
+      # Customer custom domains and free workspace sites use dedicated Pages
+      # projects in the Rocko Cloudflare account, never the app project and
+      # never the Waitimo account's projects.
+      - key: CLOUDFLARE_ACCOUNT_ID
+        value: a5c6f241eb5a4d4d6f0624da90db94ac
+      - key: CLOUDFLARE_API_TOKEN
+        sync: false
+      - key: CLOUDFLARE_APP_PAGES_PROJECT
+        value: rocko
+      - key: CLOUDFLARE_PAGES_PROJECT
+        value: rocko
+      - key: CLOUDFLARE_TENANT_PAGES_PROJECT
+        value: rocko-custom-domain
+      - key: CLOUDFLARE_SITE_PAGES_PROJECT
+        value: rocko-site
+      # Daytona is the sandbox, Rocko Code and computer provider.
+      # DAYTONA_API_KEY is a Daytona project key (dtn_...), not a Cloudflare
+      # token. Cloudflare remains an explicit bridge fallback below.
+      - key: DAYTONA_API_KEY
+        sync: false
+      # Leave unset to use the organization's default region. Only set this to
+      # a concrete region ID from `daytona region list` (e.g. "us-east-1"),
+      # never a geo group like "eu" or "us".
+      - key: DAYTONA_TARGET
+        sync: false
+      - key: ROCKO_SANDBOX_PROVIDER
+        value: daytona
+      - key: ROCKO_CODE_RUNTIME
+        value: daytona
+      - key: ROCKO_COMPUTER_PROVIDER
+        value: daytona
+      - key: ROCKO_COMPUTER_BROWSER
+        value: chrome
+      # Cloudflare Sandbox fallback. Point these at that account's bridge
+      # Worker, never at the Pages/DNS credentials above. SANDBOX_API_KEY is
+      # the bridge secret, not a Cloudflare token.
+      - key: SANDBOX_API_URL
+        sync: false
+      - key: SANDBOX_API_KEY
+        sync: false
+      # Optional: resolve the bridge URL from the sandbox account when
+      # SANDBOX_API_URL is unset. Keep these scoped to the sandbox account.
+      - key: ROCKO_SANDBOX_CLOUDFLARE_ACCOUNT_ID
+        sync: false
+      - key: ROCKO_SANDBOX_CLOUDFLARE_API_TOKEN
+        sync: false
+      # Liquid AI powers Arc Triage, Arc Create and Rocko's d1.2 decisions.
+      # Mistral Small 4 executes v14 through MISTRAL_API_KEY.
+      - key: LIQUID_API_KEY
+        sync: false
+      - key: MISTRAL_API_KEY
+        sync: false
+      - key: ROCKO_COMPUTER_ENABLED
+        value: "1"
+      - key: ROCKO_COMPUTER_CLEAN_DESKTOP
+        value: "1"
+      - key: ROCKO_COMPUTER_RESOLUTION
+        value: 1024x640
+      - key: ROCKBOT_COMPUTER_REASONING
+        value: low
+      - key: ROCKBOT_COMPUTER_RECOVERY_REASONING
+        value: low
+      # Rocko Code runs opencode 1.19.6 in Daytona and serves model calls
+      # through the OpenCode API. RockBot keeps its Mistral settings.
+      - key: OPENCODE_API_KEY
+        sync: false
+      - key: ROCKO_CODE_ENABLED
+        value: "1"
+      - key: ROCKO_CODE_MODEL
+        value: deepseek-v4.1-flash
+      - key: ROCKO_CODE_SMALL_MODEL
+        value: deepseek-v4.1-flash
+      - key: ROCKO_CODE_MODELS
+        value: deepseek-v4.1-flash,deepseek-v4-pro,kimi-k2.7-code
+      - key: ROCKO_CODE_API_ORIGIN
+        value: https://askrocko.com
+      # First-party host for sandboxed app previews. Add preview.rocko.live as
+      # a custom domain on this service and point its DNS CNAME at Render.
+      - key: ROCKO_CODE_PREVIEW_ORIGIN
+        value: https://preview.rocko.live
+      # Repository previews are exposed on a first-party Cloudflare Tunnel
+      # subdomain, independent of the sandbox provider or API host. Add the
+      # token, account id and zone id as secrets on this service.
+      - key: ROCKO_CODE_PREVIEW_DOMAIN
+        value: rocko.live
+      - key: ROCKO_CODE_PREVIEW_API_TOKEN
+        sync: false
+      - key: ROCKO_CODE_PREVIEW_ACCOUNT_ID
+        sync: false
+      - key: ROCKO_CODE_PREVIEW_ZONE_ID
+        sync: false
+      - key: GITHUB_APP_ID
+        sync: false
+      - key: GITHUB_APP_SLUG
+        sync: false
+      - key: GITHUB_APP_PRIVATE_KEY_BASE64
+        sync: false
+      - key: ROCKO_CODE_TOKEN_SECRET
+        sync: false
+      - key: COMPOSIO_API_KEY
+        sync: false
+      - key: MISTRAL_BASE_URL
+        value: https://api.eu.mistral.ai
+      # RockBot is the production pipeline: a Liquid decision model plans the
+      # turn, DeepSeek V4.1 Flash (served by Mistral) executes tasks, Composio
+      # supplies connected-app tools and Mistral Medium 3.5 is the fallback.
+      # Set v16, v15 or v14.5 for rollback.
+      - key: ROCKO_PIPELINE
+        value: rockbot
+      - key: ROCKBOT_WORKER_MODEL
+        value: deepseek-v4-1-flash-1017
+      - key: ROCKBOT_FALLBACK_MODEL
+        value: mistral-medium-3-5
+      - key: ROCKBOT_DECISION_TIMEOUT_MS
+        value: "900"
+      - key: ROCKBOT_VERIFY
+        value: "1"
+      - key: ROCKBOT_AUTONOMY
+        value: high
+      - key: ROCKBOT_MAX_STEPS
+        value: "60"
+      - key: ROCKBOT_MAX_PARALLEL
+        value: "3"
+      - key: ROCKBOT_WORKER_REASONING_EASY
+        value: low
+      - key: ROCKBOT_MAX_WALL_MS
+        value: "1200000"
+      - key: ROCKBOT_WORKSPACE
+        value: /home/user/workspace
+      - key: ROCKO_V16_MODEL
+        value: deepseek-v4-1-flash-1017
+      - key: ROCKO_V16_FALLBACK_MODEL
+        value: mistral-medium-3-5
+      - key: ROCKO_V16_REASONING
+        value: auto
+      - key: ROCKO_V16_TOOL_SHORTLIST
+        value: "16"
+      - key: ROCKO_V16_TASK_MAX_TASKS
+        value: "8"
+      - key: ROCKO_V16_ROUTE_TIMEOUT_MS
+        value: "600000"
+      - key: ROCKO_V15_MODEL
+        value: mistral-small-2603
+      - key: ROCKO_V15_FALLBACK_MODEL
+        value: liquid/lfm2.5-24b-a2b
+      - key: ROCKO_V15_SLIDES
+        value: "1"
+      - key: ROCKO_V14_5_MODEL
+        value: mistral-small-2603
+      - key: ROCKO_V14_5_FALLBACK_MODEL
+        value: liquid/lfm2.5-24b-a2b
+      - key: ROCKO_V14_5_SLIDES
+        value: "1"
+      # v13 rollback writer: GLM 5.3 Flash on Mistral's EU regional endpoint.
+      - key: ROCKO_V13_MODEL
+        value: zai-glm-5-3-flash
+      - key: ROCKO_V13_HONEY
+        value: "0"
+      - key: ROCKO_WRITER_MODEL
+        value: mistral-small-2603
+      - key: ROCKO_MODEL
+        value: lfm3-1.7b
+      - key: ROCKO_FAST_MODEL
+        value: lfm3-1.7b
+      - key: ROCKO_VISION_MODEL
+        value: lfm3-vl-2b
+      - key: ROCKO_VISION_MODEL_FALLBACK
+        value: lfm3-omni-2b
+      - key: ROCKO_DECISION_MODEL
+        value: d1.2-ultra
+      - key: ROCKO_DECISION_MODEL_FALLBACK
+        value: d1.2
+      - key: ROCKO_DECISION_TIMEOUT_MS
+        value: "1500"
+      - key: ROCKO_PLAN_TIMEOUT_MS
+        value: "300"
+      - key: ROCKO_MAX_TOKENS
+        value: "8192"
+      - key: ROCKO_THINKING
+        value: "1"
+      # v8 is a rollback pipeline: conversation-first, one routing
+      # decision per turn, whole-turn writer history. v8.5 is the first
+      # rollback path; v7.5, v6, v4 and v3 remain older rollback paths.
+      - key: ROCKO_ROUTE_TIMEOUT_MS
+        value: "120000"
+      - key: ROCKO_V8_ROUTE_TIMEOUT_MS
+        value: "90000"
+      - key: ROCKO_V8_PLAN_TIMEOUT_MS
+        value: "900"
+      - key: ROCKO_V8_SEARCH_WAIT_MS
+        value: "3000"
+      - key: ROCKO_V8_PAGE_FETCHES
+        value: "2"
+      - key: ROCKO_V8_MAX_TOKENS
+        value: "2048"
+      - key: ROCKO_V8_FOLLOW_UP_MAX_TOKENS
+        value: "700"
+      - key: ROCKO_V8_HISTORY_CHARS
+        value: "12000"
+      # v8.5 rollback: the tool-native Mistral Small 4 writer routes
+      # itself with web_search and read_page tools, images ride inline in
+      # the writer turn, and reasoning stays in its own field.
+      - key: ROCKO_V8_5_ROUTE_TIMEOUT_MS
+        value: "90000"
+      - key: ROCKO_V8_5_PLAN_TIMEOUT_MS
+        value: "900"
+      - key: ROCKO_V8_5_SEARCH_WAIT_MS
+        value: "3000"
+      - key: ROCKO_V8_5_SEARCH_TIMEOUT_MS
+        value: "8000"
+      - key: ROCKO_V8_5_PAGE_FETCHES
+        value: "2"
+      - key: ROCKO_V8_5_PAGE_FETCH_WAIT_MS
+        value: "1500"
+      - key: ROCKO_V8_5_MAX_TOKENS
+        value: "2048"
+      - key: ROCKO_V8_5_FOLLOW_UP_MAX_TOKENS
+        value: "700"
+      - key: ROCKO_V8_5_HISTORY_CHARS
+        value: "12000"
+      - key: ROCKO_V8_5_MAX_TOOL_ROUNDS
+        value: "2"
+      - key: ROCKO_V8_5_REASONING_EFFORT
+        value: auto
+      # v9 production pipeline knobs. The harness subprocess gets this
+      # service's env verbatim (Liquid, Mistral and Parallel keys included);
+      # its run traces land in the OS temp dir. Image attachments bypass v9
+      # and ride the v7.5 vision path.
+      - key: ROCKO_V9_ROUTE_TIMEOUT_MS
+        value: "240000"
+      - key: ROCKO_V9_HISTORY_CHARS
+        value: "6000"
+      # v6 rollback: d1.2-ultra plans and reviews each
+      # turn, LFM3-1.7B writes, and tools run natively through Liquid AI.
+      # Set ROCKO_PIPELINE=v7 to use the decision runtime.
+      - key: ROCKO_V6_PLAN_TIMEOUT_MS
+        value: "1100"
+      - key: ROCKO_V6_REVIEW_TIMEOUT_MS
+        value: "800"
+      - key: ROCKO_V6_MAX_TURNS
+        value: "3"
+      - key: ROCKO_V6_SEARCH_WAIT_MS
+        value: "3500"
+      - key: ROCKO_V6_PAGE_FETCHES
+        value: "2"
+      - key: ROCKO_V6_TOOL_ROUNDS
+        value: "2"
+      # v7 decision runtime (opt-in with ROCKO_PIPELINE=v7).
+      - key: ROCKO_V7_PLAN_TIMEOUT_MS
+        value: "1400"
+      - key: ROCKO_V7_VERIFY_TIMEOUT_MS
+        value: "1500"
+      - key: ROCKO_V7_MAX_TURNS
+        value: "1"
+      - key: ROCKO_V7_VERIFY
+        value: "1"
+      - key: ROCKO_V7_MAX_CLAIMS
+        value: "8"
+      - key: ROCKO_V7_SEARCH_WAIT_MS
+        value: "3500"
+      - key: ROCKO_V7_PAGE_FETCHES
+        value: "2"
+      - key: ROCKO_V7_TOOL_ROUNDS
+        value: "2"
+      - key: ROCKO_V4_MAX_TOKENS
+        value: "6144"
+      - key: ROCKO_V4_HISTORY_CHARS
+        value: "12000"
+      - key: ROCKO_V4_THINKING
+        value: auto
+      - key: ROCKO_V4_ARBITER_TIMEOUT_MS
+        value: "900"
+      - key: ROCKO_V4_SEARCH_WAIT_MS
+        value: "4500"
+      - key: ROCKO_V4_SEARCH_TIMEOUT_MS
+        value: "10000"
+      - key: ROCKO_V4_PAGE_FETCHES
+        value: "2"
+      - key: ROCKO_V4_TOOL_ROUNDS
+        value: "2"
+      # Legacy v3 remains available for rollback.
+      - key: ROCKO_V3_MAX_TOKENS
+        value: "8192"
+      - key: ROCKO_V3_HISTORY_CHARS
+        value: "24000"
+      - key: ROCKO_V3_RESEARCH_ROUNDS
+        value: "2"
+      - key: ROCKO_V3_VERIFY
+        value: "1"
+      # Parallel AI powers Rocko's web search tool.
+      - key: PARALLEL_API_KEY
+        sync: false
+      - key: PARALLEL_SEARCH_MODE
+        value: fast
+      - key: CUSTOM_DOMAIN_CNAME_TARGET
+        value: cname.askrocko.com
+      - key: WORKSPACE_SITE_DOMAIN
+        value: askrocko.site
+      - key: WORKSPACE_SITE_CNAME_TARGET
+        value: rocko-site.pages.dev
+      # Extra accounts allowed to connect reserved Rocko subdomains such as
+      # community.askrocko.com. Verified @askrocko.com accounts and the platform
+      # operator are always allowed.
+      - key: PLATFORM_DOMAIN_OWNER_EMAILS
+        sync: false
+      - key: TRUST_PROXY
+        value: "1"
+      # ── Email (waitlist confirmations are the product) ───────────────────
+      - key: RESEND_API_KEY
+        sync: false
+      - key: RESEND_FROM_EMAIL
+        value: noreply@askrocko.com
+      - key: RESEND_FROM_NAME
+        value: Rocko
+      - key: RESEND_WB_DAILY_SEGMENT_ID
+        sync: false
+      - key: RESEND_WB_WEEKLY_SEGMENT_ID
+        sync: false
+      # ── Project mail sender ──────────────────────────────────────────────
+      # <project-slug>@askrocko.site for waitlist/community mail.
+      - key: WAITLISTS_MAIL_DOMAIN
+        value: askrocko.site
+      # Account/security/team mail.
+      - key: SYSTEM_FROM_EMAIL
+        sync: false
+      - key: SYSTEM_FROM_NAME
+        value: Rocko
+      # ── Secrets: set in the Render dashboard ─────────────────────────────
+      - key: DATABASE_URL
+        sync: false
+      - key: SESSION_SECRET
+        sync: false
+      - key: ENCRYPTION_KEY
+        sync: false
+      # Google OAuth (optional). Authorized redirect URI:
+      # <PUBLIC_URL>/api/auth/v2/google/callback
+      - key: GOOGLE_CLIENT_ID
+        sync: false
+      - key: GOOGLE_CLIENT_SECRET
+        sync: false
+      # ── Neon Object Storage (Rocko project, Frankfurt branch) ──────────
+      # This endpoint belongs to the Rocko Neon project. Do not point it at
+      # the old Cortardo project (br-quiet-star-...) — credentials are scoped
+      # per project and fail with AccessDenied or NoSuchBucket there.
+      - key: AWS_ENDPOINT_URL_S3
+        value: https://br-cold-scene-b20mq7k2.storage.c-6.eu-central-1.aws.neon.tech
+      - key: AWS_REGION
+        value: eu-central-1
+      # Branch-scoped storage credential from the Rocko Neon project
+      # (Neon Console → project → branch → Credentials, storage:read+write).
+      - key: AWS_ACCESS_KEY_ID
+        sync: false
+      - key: AWS_SECRET_ACCESS_KEY
+        sync: false
+      # The Rocko storage branch has a single bucket: "uploads".
+      - key: NEON_STORAGE_BUCKET
+        value: uploads
+      # Dedicated production overrides. When set they win at runtime; otherwise
+      # the values above are used.
+      - key: AWS_ENDPOINT_URL_S3_PROD
+        value: https://br-cold-scene-b20mq7k2.storage.c-6.eu-central-1.aws.neon.tech
+      - key: AWS_REGION_PROD
+        value: eu-central-1
+      - key: AWS_ACCESS_KEY_ID_PROD
+        sync: false
+      - key: AWS_SECRET_ACCESS_KEY_PROD
+        sync: false
+      - key: NEON_STORAGE_BUCKET_PROD
+        value: uploads
+      - key: STRIPE_SECRET_KEY
+        sync: false
+      - key: STRIPE_WEBHOOK_SECRET
+        sync: false
+      - key: STRIPE_PRICE_BASIC
+        value: price_1URCYqCVj1w195Hm9KTBWUqa
+      - key: STRIPE_PRICE_BUSINESS
+        value: price_1URCZHCVj1w195HmP6j3x8UI
+      # Set to "disabled" to turn the auth flow off (defaults to enabled).
+      - key: ALLOW_AUTH
+        sync: false
+      # Optional note shown on the /auth/unavailable page.
+      - key: AUTH_ACCESS_REASON
+        sync: false
+      # Authentication is in-house (scrypt hashes + Postgres-backed
+      # express-session); no provider credentials are required.

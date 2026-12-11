@@ -1,0 +1,6 @@
+{"t": 0.0, "kind": "run_start", "prompt": "What is 84729 times 361?"}
+{"t": 0.18, "kind": "decision_call", "tokens": 174, "questions": ["useful", "mode"], "ms": 175}
+{"t": 0.18, "kind": "triage", "useful": true, "mode": "agentic", "p_useful": 0.972, "p_mode": "agentic 97%, direct 3%"}
+{"t": 0.45, "kind": "decision_call", "tokens": 3303, "questions": ["action", "skill"], "ms": 276}
+{"t": 0.45, "kind": "deliberation", "turn": 1, "text": "considering the next action: read_skill 51%, calc 48%, finish 1% (confidence 0.38)."}
+{"t": 0.45, "kind": "deliberation", "turn": 1, "text": "selecting a skill to load: calculating-math 98%."}

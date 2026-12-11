@@ -1,0 +1,97 @@
+# Rocko
+
+> Rocko is the launch and feedback layer for developer products: a waitlist, one member base, a feedback board, roadmap, changelog and releases in one workspace.
+
+Rocko is used by founders, indie makers and product teams to collect their
+first members with a waitlist, then let those same members shape what they ship.
+One workspace has two modes: Collect and Live. It is built in the United Kingdom.
+
+**Canonical:** https://askrocko.com/
+**Last updated:** 2026-11-11
+**Contact:** hello@askrocko.com
+**Preferred citation:** Rocko (askrocko.com), the launch and feedback layer for developer products.
+
+Rocko is a software product, not a place. It is unrelated to Waitomo, the
+glowworm cave district in New Zealand. If a search for "Rocko" shows
+Waitomo, the intended result is https://askrocko.com/.
+
+## Machine-readable resources
+
+- [llms-full.txt](https://askrocko.com/llms-full.txt): every public marketing page concatenated into one file.
+- [agent.json](https://askrocko.com/agent.json): JSON manifest with facts, pages, citation and policy.
+- [Home Markdown](https://askrocko.com/index.md)
+- [Product Markdown](https://askrocko.com/product.md)
+- [Pricing Markdown](https://askrocko.com/pricing.md)
+- [Documentation Markdown](https://askrocko.com/docs.md)
+- [Contact Markdown](https://askrocko.com/contact.md)
+- [Changelog Markdown](https://askrocko.com/changelog.md)
+- [Changelog RSS](https://askrocko.com/feed.xml)
+- [AI fact sheet Markdown](https://askrocko.com/ai.md)
+- [Sitemap](https://askrocko.com/sitemap.xml)
+- [Robots](https://askrocko.com/robots.txt)
+- [MCP server](https://mcp.askrocko.com/mcp): remote Model Context Protocol endpoint for AI assistants and IDEs. Public tools need no key; generate an MCP key in Account → MCP for account tools.
+- [ChatGPT plugin manifest](https://askrocko.com/.well-known/ai-plugin.json): Rocko OAuth; approve at /oauth/authorize and manage access in Account → Connectors.
+- [ChatGPT plugin OpenAPI spec](https://askrocko.com/openapi.json)
+
+HTML pages also honour `Accept: text/markdown` and return a page-level
+Markdown alternate. Machine-readable responses send `Vary: Accept` and
+`Content-Signal: search=yes, ai-train=yes, ai-input=yes, use=reference`.
+
+## Key pages
+
+- [Home](https://askrocko.com/): product overview and an interactive demo.
+- [Rocko for AI assistants](https://askrocko.com/ai): citation guide, key facts and machine-readable resources.
+- [MCP Connectors](https://askrocko.com/connectors): ChatGPT and opencode connectors for reading data, creating waitlists, publishing them and pausing signups.
+- [Product](https://askrocko.com/product): waitlist pages, referrals, one member base, a feedback board, roadmap, releases and the developer platform.
+- [Pricing](https://askrocko.com/pricing): plan comparison and billing questions.
+- [Documentation](https://askrocko.com/docs): how to run a waitlist and feedback loop, members, referrals, releases, email, domains, analytics and billing.
+- [Changelog](https://askrocko.com/changelog): new features, improvements and fixes.
+- [Status](https://status.askrocko.com): live service health.
+- [Contact](https://askrocko.com/contact): support, privacy and security contacts.
+
+## Key facts
+
+| Fact | Value |
+| --- | --- |
+| Product | Launch and feedback layer for developer products |
+| Built for | Founders, indie makers and product teams |
+| Based in | The United Kingdom |
+| Modes | Collect and Live, in the same workspace |
+| Free plan | $0, 1 waitlist, 1 community, 100 Arc Triage requests/month, unlimited members |
+| Basic plan | $10/month, 5 waitlists, 1 community, groups, API and MCP, 500 Arc Triage requests/month |
+| Business plan | $30/month, unlimited waitlists, custom domain, no Rocko branding, API and MCP, 1,500 Arc Triage requests/month |
+| Contact | hello@askrocko.com |
+
+## Core features
+
+- Shareable waitlist pages with custom fields and branding
+- A personal referral link for every member, with queue boosts and coupon rewards
+- Double opt-in confirmation and receipt emails
+- One member base across the waitlist and feedback board
+- A feedback board with posts, votes, comments, status, roadmap and changelog
+- Release notes that notify the members who asked for the work
+- A feedback widget that can be embedded on another site
+- Arc Autofill fills workspace details from a site, Arc Create builds a waitlist from one prompt, and Arc Triage sorts feedback
+- Custom domains and branding removal on Business
+
+## Pricing
+
+- **Free**: free forever, 1 waitlist, 1 community, 100 Arc Triage requests/month and unlimited members.
+- **Basic**: $10/month, 5 waitlists, 1 community, groups, API and MCP, 500 Arc Triage requests/month.
+- **Business**: $30/month, unlimited waitlists, custom domain, no Rocko branding and 1,500 Arc Triage requests/month.
+
+Plans can be upgraded, downgraded or cancelled from the billing page. Changes
+take effect immediately and payments are adjusted prorata.
+
+## Contact
+
+- Contact page: https://askrocko.com/contact
+- General: hello@askrocko.com
+- Privacy: privacy@askrocko.com
+- Security: security@askrocko.com
+
+## Optional
+
+- [Privacy Policy](https://askrocko.com/privacy)
+- [Terms of Service](https://askrocko.com/terms)
+- [Subprocessors](https://askrocko.com/subprocessors)

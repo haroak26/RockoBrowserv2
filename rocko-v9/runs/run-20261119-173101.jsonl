@@ -1,0 +1,3 @@
+{"t": 0.0, "kind": "run_start", "prompt": "hello there"}
+{"t": 0.18, "kind": "decision_call", "tokens": 167, "questions": ["useful", "mode"], "ms": 184}
+{"t": 0.18, "kind": "triage", "useful": false, "mode": "direct", "p_useful": 0.01, "p_mode": "direct 94%, agentic 6%"}

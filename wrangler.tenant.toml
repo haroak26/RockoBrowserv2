@@ -1,0 +1,20 @@
+# Reference configuration for the `rocko-custom-domain` Cloudflare Pages project.
+#
+# This file is NOT read by Wrangler: Cloudflare Pages does not support custom
+# Wrangler config paths, and only the root `wrangler.toml`/`wrangler.json`
+# names are auto-detected. It documents the settings that must exist on the
+# tenant project in the Cloudflare dashboard (or the API):
+#
+#   build command:  npm run build:tenant
+#   output dir:     dist/tenant
+#   env vars:       API_ORIGIN=https://rocko-api.onrender.com
+#                   PAGES_ROLE=tenant
+#
+# Local tenant development uses .dev.vars (`PAGES_ROLE=tenant`) instead:
+#   npm run build:tenant && npx wrangler pages dev dist/tenant
+name = "rocko-custom-domain"
+
+[vars]
+# Render API that /api/* is proxied to. Keep aligned with the dashboard value.
+API_ORIGIN = "https://rocko-api.onrender.com"
+PAGES_ROLE = "tenant"

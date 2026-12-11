@@ -1,0 +1,5 @@
+Contact: mailto:security@askrocko.com
+Expires: 2027-10-25T00:00:00.000Z
+Preferred-Languages: en
+Canonical: https://askrocko.com/.well-known/security.txt
+Policy: https://askrocko.com/contact

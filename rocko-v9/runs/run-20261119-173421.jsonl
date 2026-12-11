@@ -1,0 +1,24 @@
+{"t": 0.0, "kind": "run_start", "prompt": "What is 84729 times 361?"}
+{"t": 0.0, "kind": "run_start", "prompt": "hello there"}
+{"t": 0.23, "kind": "decision_call", "tokens": 174, "questions": ["useful", "mode"], "ms": 225}
+{"t": 0.23, "kind": "triage", "useful": true, "mode": "agentic", "p_useful": 0.983, "p_mode": "agentic 95%, direct 5%"}
+{"t": 0.15, "kind": "decision_call", "tokens": 167, "questions": ["useful", "mode"], "ms": 151}
+{"t": 0.15, "kind": "triage", "useful": false, "mode": "direct", "p_useful": 0.008, "p_mode": "direct 94%, agentic 6%"}
+{"t": 0.52, "kind": "decision_call", "tokens": 3335, "questions": ["action", "skill"], "ms": 298}
+{"t": 0.52, "kind": "deliberation", "turn": 1, "text": "considering the next action: calc 88%, read_skill 11%, search 1% (confidence 0.85)."}
+{"t": 0.85, "kind": "fill", "task": "narrate", "value": "I will calculate 84729 multiplied by 361 next."}
+{"t": 0.85, "kind": "say", "turn": 1, "text": "I will calculate 84729 multiplied by 361 next."}
+{"t": 0.85, "kind": "decision", "turn": 1, "action": "calc", "confidence": 0.8458941312217116}
+{"t": 0.85, "kind": "tool_start", "name": "calculator", "arg": "84729 * 361"}
+{"t": 0.85, "kind": "tool", "name": "calculator", "ok": true, "chars": 34, "arg": "84729 * 361", "preview": "CALCULATOR: 84729 * 361 = 30587169", "sources": []}
+{"t": 1.05, "kind": "decision_call", "tokens": 3351, "questions": ["action", "skill"], "ms": 193}
+{"t": 1.05, "kind": "deliberation", "turn": 2, "text": "considering the next action: finish 95%, calc 4% (confidence 0.94)."}
+{"t": 1.06, "kind": "answer", "chars": 72}
+{"t": 1.06, "kind": "run_end", "seconds": 1.1, "turns": 0, "usd": 2.3e-05}
+{"t": 1.46, "kind": "fill", "task": "narrate", "value": "I'm about to calculate 84729 multiplied by 361."}
+{"t": 1.46, "kind": "say", "turn": 2, "text": "I'm about to calculate 84729 multiplied by 361."}
+{"t": 1.46, "kind": "decision", "turn": 2, "action": "finish", "confidence": 0.9380734726563382}
+{"t": 1.46, "kind": "finish", "turn": 2}
+{"t": 1.46, "kind": "answer_start"}
+{"t": 2.66, "kind": "answer", "chars": 10}
+{"t": 2.66, "kind": "run_end", "seconds": 2.7, "turns": 2, "usd": 0.000276}

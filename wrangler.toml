@@ -1,0 +1,24 @@
+# Local reference configuration for the app's Pages Functions.
+#
+# Deliberately has no `pages_build_output_dir`: when that key is present this
+# file becomes the source of truth for *every* Cloudflare Pages project built
+# from this repository (including the custom-domain and site projects, whose output is dist/tenant)
+# and the dashboard build settings are ignored. Build commands, output
+# directories and env vars therefore live in the Cloudflare dashboard for each
+# project. See docs/deployment.md.
+#
+# Local development: copy .dev.vars.example to .dev.vars, run the API
+# (`npm run dev`), then `npm run build:client && npx wrangler pages dev dist/public`.
+name = "rocko"
+
+[vars]
+# Rocko API on Render. Placeholder until the Rocko Render service is created
+# (the Waitimo API is a separate service and must never be used here).
+API_ORIGIN = "https://rocko-api.onrender.com"
+# Alternate app domains (askrocko.co.uk, www) 301 to this origin. Production
+# *.pages.dev hosts return 404; set PAGES_DEV_REDIRECT=off to test a preview.
+CANONICAL_ORIGIN = "https://askrocko.com"
+# This project serves the app. Customer domains run on rocko-custom-domain and
+# free workspace sites on rocko-site (see wrangler.tenant.toml and
+# wrangler.site.toml); PAGES_ROLE keeps the middleware behavior explicit.
+PAGES_ROLE = "app"

@@ -1,0 +1,21 @@
+# Local variables for `wrangler pages dev` (copy to .dev.vars, which is gitignored).
+#
+# The Pages Function in functions/api/[[path]].ts proxies /api/* to this origin,
+# so point it at a local backend (npm run dev) or the deployed Render service.
+API_ORIGIN=http://localhost:5000
+
+# Serve the app on *.pages.dev locally. Unset/any other value returns 404.
+PAGES_DEV_REDIRECT=off
+
+# "app" (default) serves the full app. Use "tenant" when running the tenant
+# bundle (`npm run build:tenant && npx wrangler pages dev dist/tenant`) to get
+# the customer-domain API allowlist.
+PAGES_ROLE=app
+
+# Close the credential flow at the edge. "disabled" (or false/0/off/no) sends
+# /auth/* and signed-in app pages to /auth/unavailable, returns 403 for auth API
+# calls, and rewrites /api/config so marketing CTAs show "Auth Unavailable".
+# Unset or "enabled" allows auth. Mirrors the API's ALLOW_AUTH.
+ALLOW_AUTH=enabled
+# Optional note shown on /auth/unavailable while auth is disabled.
+# AUTH_ACCESS_REASON=

@@ -1,0 +1,381 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>Rocko — Intro Draft</title>
+<style>
+@font-face {
+  font-family: "Inter";
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: block;
+  src: url("assets/inter-latin.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA,
+    U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191,
+    U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "Inter";
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: block;
+  src: url("assets/inter-latin-ext.woff2") format("woff2");
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7,
+    U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F,
+    U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F,
+    U+A720-A7FF;
+}
+
+:root {
+  --green: #698f3f;
+  --green-soft: #8fb961;
+  --green-dark: #526f31;
+  --lime: #c9f27a;
+  --cream: #fbfaf8;
+  --ink: #080a06;
+}
+
+* { box-sizing: border-box; }
+html, body {
+  margin: 0;
+  padding: 0;
+  background: #ffffff;
+  overflow: hidden;
+}
+body {
+  font-family: "Inter", ui-sans-serif, system-ui, -apple-system, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: geometricPrecision;
+}
+#stage {
+  position: relative;
+  width: 1280px;
+  height: 720px;
+  overflow: hidden;
+  background: #ffffff;
+}
+
+/* the green field / the main dot */
+#field {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  opacity: 0;
+  background: #698f3f;
+  will-change: clip-path, opacity;
+}
+
+/* headline */
+#titles {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  pointer-events: none;
+}
+.headline {
+  position: absolute;
+  left: 0;
+  top: 0;
+  white-space: nowrap;
+  color: var(--ink);
+  font-size: 58px;
+  font-weight: 200;
+  line-height: 1;
+  letter-spacing: -0.04em;
+  will-change: color, opacity;
+}
+#headline2 { color: var(--cream); }
+.char {
+  display: inline-block;
+  white-space: pre;
+  opacity: 0;
+}
+
+#measure {
+  position: absolute;
+  left: -9999px;
+  top: 0;
+  visibility: hidden;
+  white-space: pre;
+  font-size: 58px;
+  font-weight: 200;
+  letter-spacing: -0.04em;
+}
+
+/* the spinning crowd */
+#crowd {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  pointer-events: none;
+  transform-origin: 640px 360px;
+  will-change: transform;
+}
+.crowd-dot {
+  position: absolute;
+  border-radius: 999px;
+  will-change: transform, opacity;
+}
+</style>
+</head>
+<body>
+<div id="stage">
+  <div id="crowd"></div>
+  <div id="field"></div>
+  <div id="titles">
+    <div class="headline" id="headline"></div>
+    <div class="headline" id="headline2"></div>
+  </div>
+  <div id="measure"></div>
+</div>
+
+<script>
+const $ = (id) => document.getElementById(id);
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const lerp = (a, b, p) => a + (b - a) * p;
+const prog = (t, a, b) => clamp((t - a) / (b - a), 0, 1);
+const outCubic = (x) => 1 - Math.pow(1 - x, 3);
+const inOutCubic = (x) => (x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2);
+const smooth = (x) => x * x * (3 - 2 * x);
+
+const STAGE_W = 1280;
+const STAGE_H = 720;
+const DURATION = 8.2;
+
+const T = {
+  type1Start: 0.70,
+  type1Step: 0.05,
+  circleInStart: 2.55,
+  circleInEnd: 3.25,
+  expandStart: 3.35,
+  expandEnd: 4.15,
+  colorStart: 3.95,
+  colorEnd: 4.15,
+  settleStart: 4.25,
+  settleEnd: 4.95,
+  line1OutStart: 4.80,
+  line1OutEnd: 5.12,
+  type2Start: 5.12,
+  type2Step: 0.055,
+  swarmInStart: 5.15,
+  spinStart: 5.15,
+  unexpandStart: 6.55,
+  unexpandEnd: 7.55
+};
+
+const LINE1 = "Every launch starts with one person";
+const LINE2 = "Then a crowd";
+const DOT_SIZE = 32;
+const DOT_RADIUS = DOT_SIZE / 2;
+const DOT_GAP = 18;
+const TEXT_TOP = 326;
+const LINE_HEIGHT = 58;
+const DOT_Y = 358;
+const SPIN_SPEED = 0.3;
+const SPIN_RAMP = 1.2;
+const SWARM_OUTER = 655;
+
+const field = $("field");
+const headline = $("headline");
+const headline2 = $("headline2");
+const measure = $("measure");
+const crowd = $("crowd");
+
+function buildChars(el, text) {
+  const chars = [];
+  for (let i = 0; i < text.length; i++) {
+    const span = document.createElement("span");
+    span.className = "char";
+    span.textContent = text[i] === " " ? "\u00A0" : text[i];
+    el.appendChild(span);
+    chars.push(span);
+  }
+  return chars;
+}
+
+const chars1 = buildChars(headline, LINE1);
+const chars2 = buildChars(headline2, LINE2);
+
+function measureText(text) {
+  measure.textContent = text;
+  return measure.getBoundingClientRect().width;
+}
+
+let dotEndX = 0;
+let finalDotX = 0;
+let coverRadius = 1;
+let swarmInner = 240;
+let charPos2 = [];
+const swarmData = [];
+const swarmEls = [];
+
+function seeded(i, salt) {
+  const x = Math.sin(i * 127.1 + salt * 311.7) * 43758.5453;
+  return x - Math.floor(x);
+}
+
+function buildSwarm() {
+  const count = 72;
+  const size = DOT_SIZE;
+  const centerX = STAGE_W / 2;
+  const centerY = STAGE_H / 2;
+  for (let i = 0; i < count; i++) {
+    let x = 0;
+    let y = 0;
+    let ok = false;
+    for (let attempt = 0; attempt < 64 && !ok; attempt++) {
+      const angle = seeded(i * 9 + attempt, 1) * Math.PI * 2;
+      const radius = swarmInner + Math.pow(seeded(i * 9 + attempt, 2), 0.82) * (SWARM_OUTER - swarmInner);
+      x = centerX + Math.cos(angle) * radius;
+      y = centerY + Math.sin(angle) * radius;
+      ok = true;
+      for (const other of swarmData) {
+        if (Math.hypot(x - other.x, y - other.y) < 42) {
+          ok = false;
+          break;
+        }
+      }
+    }
+    const el = document.createElement("div");
+    el.className = "crowd-dot";
+    el.style.width = size + "px";
+    el.style.height = size + "px";
+    el.style.left = x - size / 2 + "px";
+    el.style.top = y - size / 2 + "px";
+    el.style.background = "#fbfaf8";
+    crowd.appendChild(el);
+    swarmEls.push(el);
+    swarmData.push({
+      x,
+      y,
+      delay: seeded(i, 6) * 0.46
+    });
+  }
+  crowd.style.transformOrigin = `${centerX}px ${centerY}px`;
+}
+
+function layout() {
+  const width1 = measureText(LINE1);
+  const width2 = measureText(LINE2);
+  const left1 = Math.round((STAGE_W - width1) / 2);
+  const left2 = Math.round((STAGE_W - width2) / 2);
+  headline.style.left = left1 + "px";
+  headline.style.top = TEXT_TOP + "px";
+  headline2.style.left = left2 + "px";
+  headline2.style.top = TEXT_TOP + "px";
+  dotEndX = left1 + width1 + DOT_GAP + DOT_RADIUS;
+  finalDotX = left2 - DOT_GAP - DOT_RADIUS;
+
+  const textReach = Math.hypot(width2 / 2, LINE_HEIGHT / 2) + DOT_RADIUS + 30;
+  const masterReach =
+    Math.hypot(finalDotX - STAGE_W / 2, DOT_Y - STAGE_H / 2) + DOT_RADIUS + 30;
+  swarmInner = Math.ceil(Math.max(textReach, masterReach));
+
+  let maxDist = 0;
+  for (const px of [dotEndX, finalDotX]) {
+    for (const [x, y] of [[0, 0], [STAGE_W, 0], [0, STAGE_H], [STAGE_W, STAGE_H]]) {
+      maxDist = Math.max(maxDist, Math.hypot(x - px, y - DOT_Y));
+    }
+  }
+  coverRadius = maxDist + 8;
+
+  charPos2 = chars2.map((el) => {
+    const r = el.getBoundingClientRect();
+    return { x: r.left + r.width / 2, y: r.top + r.height / 2 };
+  });
+
+  buildSwarm();
+}
+
+const INK = [8, 10, 6];
+const CREAM = [251, 250, 248];
+const GREEN = [105, 143, 63];
+function mixColor(a, b, p) {
+  return `rgb(${Math.round(lerp(a[0], b[0], p))}, ${Math.round(lerp(a[1], b[1], p))}, ${Math.round(lerp(a[2], b[2], p))})`;
+}
+
+function renderAt(t) {
+  // clean in-place typing, no cursor, no rise or blur
+  for (let i = 0; i < chars1.length; i++) {
+    chars1[i].style.opacity = t >= T.type1Start + i * T.type1Step ? 1 : 0;
+  }
+  for (let i = 0; i < chars2.length; i++) {
+    chars2[i].style.opacity = t >= T.type2Start + i * T.type2Step ? 1 : 0;
+  }
+
+  // first line: ink on white, cream while green is behind it, soft fade out
+  const colorP = smooth(prog(t, T.colorStart, T.colorEnd));
+  headline.style.color = mixColor(INK, CREAM, colorP);
+  const line1Fade = inOutCubic(prog(t, T.line1OutStart, T.line1OutEnd));
+  headline.style.opacity = 1 - line1Fade;
+
+  // dot: glide in, expand to green field, settle left of the crowd headline,
+  // then un-expand back into the dot
+  const slideP = inOutCubic(prog(t, T.circleInStart, T.circleInEnd));
+  const settleP = inOutCubic(prog(t, T.settleStart, T.settleEnd));
+  const cx = lerp(lerp(1360, dotEndX, slideP), finalDotX, settleP);
+  let radius = DOT_RADIUS;
+  if (t >= T.expandStart && t < T.unexpandStart) {
+    radius = lerp(DOT_RADIUS, coverRadius, inOutCubic(prog(t, T.expandStart, T.expandEnd)));
+  } else if (t >= T.unexpandStart) {
+    radius = lerp(coverRadius, DOT_RADIUS, inOutCubic(prog(t, T.unexpandStart, T.unexpandEnd)));
+    if (t >= T.unexpandEnd) {
+      radius = DOT_RADIUS * (1 + 0.055 * Math.sin((t - T.unexpandEnd) * 7));
+    }
+  }
+
+  if (t >= T.circleInStart) {
+    field.style.clipPath = `circle(${radius}px at ${cx}px ${DOT_Y}px)`;
+    field.style.opacity = 1;
+  } else {
+    field.style.opacity = 0;
+  }
+
+  // headline 2 stays on screen: cream where green is behind it, ink once it retracts
+  for (let i = 0; i < chars2.length; i++) {
+    const pos = charPos2[i];
+    const d = Math.hypot(pos.x - cx, pos.y - DOT_Y);
+    const inkP = smooth(clamp((d - radius + 8) / 16, 0, 1));
+    chars2[i].style.color = mixColor(CREAM, INK, inkP);
+  }
+
+  // crowd stays full-size and spins around the centre; each dot turns brand
+  // green as the retracting field reveals the white background around it
+  const spinT = Math.max(0, t - T.spinStart);
+  const angle = spinT < SPIN_RAMP
+    ? -SPIN_SPEED * (spinT * spinT) / (2 * SPIN_RAMP)
+    : -SPIN_SPEED * (spinT - SPIN_RAMP / 2);
+  crowd.style.transform = `translate3d(0, 0, 0) rotate(${angle}rad)`;
+
+  const cos = Math.cos(angle);
+  const sin = Math.sin(angle);
+  swarmData.forEach((dot, i) => {
+    const start = T.swarmInStart + dot.delay;
+    const p = outCubic(prog(t, start, start + 0.48));
+    const el = swarmEls[i];
+    el.style.opacity = p;
+    el.style.transform = `scale(${0.6 + 0.4 * p})`;
+    const dx = dot.x - STAGE_W / 2;
+    const dy = dot.y - STAGE_H / 2;
+    const sx = STAGE_W / 2 + dx * cos - dy * sin;
+    const sy = STAGE_H / 2 + dx * sin + dy * cos;
+    const d = Math.hypot(sx - cx, sy - DOT_Y);
+    const creamP = smooth(clamp((radius - d + 8) / 16, 0, 1));
+    el.style.background = mixColor(GREEN, CREAM, creamP);
+  });
+}
+
+window.renderAt = renderAt;
+
+Promise.all([
+  document.fonts.load('200 58px "Inter"'),
+  document.fonts.load('400 58px "Inter"'),
+  document.fonts.ready
+]).then(() => {
+  layout();
+  renderAt(0);
+  window.ready = true;
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,10 @@
+{"t": 0.0, "kind": "run_start", "prompt": "What is a closure in programming?"}
+{"t": 0.0, "kind": "run_start", "prompt": "What is 84729 times 361?"}
+{"t": 0.25, "kind": "decision_call", "tokens": 151, "questions": ["useful", "mode"]}
+{"t": 0.25, "kind": "triage", "useful": true, "mode": "direct", "p_useful": 0.849, "p_mode": "direct 95%, agentic 5%"}
+{"t": 0.15, "kind": "decision_call", "tokens": 153, "questions": ["useful", "mode"]}
+{"t": 0.15, "kind": "triage", "useful": true, "mode": "direct", "p_useful": 0.964, "p_mode": "direct 82%, agentic 18%"}
+{"t": 1.05, "kind": "answer", "chars": 197}
+{"t": 1.05, "kind": "run_end", "seconds": 1.1, "turns": 0, "usd": 0.000105}
+{"t": 1.77, "kind": "answer", "chars": 647}
+{"t": 1.77, "kind": "run_end", "seconds": 1.8, "turns": 0, "usd": 0.000136}

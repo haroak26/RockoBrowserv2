@@ -1,0 +1,34 @@
+# Rocko, https://askrocko.com
+# Marketing pages are fully open; the product, auth and portal are not for
+# search engines.
+#
+# AI crawlers are welcome to read and cite the public marketing pages:
+# GPTBot, OAI-SearchBot, ChatGPT-User, ClaudeBot, Claude-SearchBot,
+# Claude-User, PerplexityBot, Google-Extended, Applebot-Extended, CCBot,
+# meta-externalagent. The Content-Signal line below states the preference.
+# Machine-readable index: https://askrocko.com/llms.txt
+
+User-agent: *
+Allow: /
+Content-Signal: search=yes, ai-train=yes, ai-input=yes, use=reference
+
+Disallow: /api/
+Disallow: /auth/
+Disallow: /projects/
+Disallow: /workspaces/
+Disallow: /member/
+Disallow: /portal/
+Disallow: /community/
+Disallow: /account/
+Disallow: /team/
+Disallow: /invite/
+Disallow: /private/
+Disallow: /unsubscribe
+Disallow: /p/
+
+Sitemap: https://askrocko.com/sitemap.xml
+
+# Agent discovery
+# llms.txt: https://askrocko.com/llms.txt
+# llms-full.txt: https://askrocko.com/llms-full.txt
+# agent.json: https://askrocko.com/agent.json

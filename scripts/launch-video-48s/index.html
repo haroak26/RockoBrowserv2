@@ -1,0 +1,346 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>Rocko — The Spark</title>
+<link rel="stylesheet" href="styles.css" />
+<link rel="stylesheet" href="ui.css" />
+</head>
+<body>
+<div id="stage">
+  <div id="world">
+
+    <section class="panel" id="p-waitlist">
+      <div id="browser" class="ui">
+        <div class="chrome">
+          <div class="traffic"><i></i><i></i><i></i></div>
+          <div class="urlbar">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><rect x="5" y="10" width="14" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>
+            halcyon.studio
+          </div>
+          <div class="chrome-share">Share page</div>
+        </div>
+        <div class="page">
+          <header class="site-head">
+            <div class="site-brand"><span class="site-mark"></span><span>HALCYON</span></div>
+            <nav class="site-nav"><span>Manifesto</span><span>Community</span><span><b>Join waitlist</b></span></nav>
+            <div class="site-cta">Get early access</div>
+          </header>
+          <div class="wait-hero">
+            <div class="wait-copy">
+              <div class="eyebrow">Private beta · 2026</div>
+              <h1>Your memories,<br /><em>beautifully kept.</em></h1>
+              <p>Halcyon turns the moments you'd forget into stories you'll keep forever.</p>
+              <div class="signup-row">
+                <div class="email-field"><span id="typed-email"></span><span id="cursor"></span></div>
+                <div class="join-btn" id="join-btn">Join the waitlist</div>
+              </div>
+              <div class="proof" id="proof">
+                <div class="avatar-stack" id="proof-avatars"></div>
+                <div class="proof-text"><b id="proof-count">0</b> already in line</div>
+              </div>
+              <div class="fine">No spam. Double opt-in. Leave any time.</div>
+            </div>
+            <div class="wait-live">
+              <div class="live-halo" id="live-halo"></div>
+              <div class="live-card">
+                <div class="live-top"><span class="pulse-dot"></span> Live waitlist</div>
+                <div class="live-num num" id="live-count">0</div>
+                <div class="live-cap">people in line</div>
+                <div class="live-rule"></div>
+                <div class="live-activity" id="live-activity"></div>
+              </div>
+              <div class="waitimo-badge"><span class="w-mark"></span> Powered by Rocko</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel" id="p-referrals">
+      <div id="dashboard" class="ui">
+        <aside class="side">
+          <img class="side-logo" src="assets/logo-ink.png" alt="Rocko" />
+          <div class="workspace">
+            <div class="ws-mark">H</div>
+            <div><div class="ws-name">Halcyon</div><div class="ws-sub">askrocko.com/halcyon</div></div>
+          </div>
+          <nav class="nav">
+            <div class="nav-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>Overview</div>
+            <div class="nav-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 6h16M4 12h16M4 18h16"/><circle cx="8" cy="6" r="2" fill="currentColor" stroke="none"/><circle cx="15" cy="12" r="2" fill="currentColor" stroke="none"/><circle cx="10" cy="18" r="2" fill="currentColor" stroke="none"/></svg>Waitlist<span class="count">2,847</span></div>
+            <div class="nav-item active"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="6" cy="12" r="2.4"/><circle cx="18" cy="6" r="2.4"/><circle cx="18" cy="18" r="2.4"/><path d="M8.2 10.8 15.8 7.2M8.2 13.2l7.6 3.6"/></svg>Referrals<span class="count">1,204</span></div>
+            <div class="nav-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 12a8 8 0 0 1-8 8H7l-4 3v-6a8 8 0 0 1 8-13h2a8 8 0 0 1 8 8z"/></svg>Community<span class="count">1,284</span></div>
+            <div class="nav-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>Emails</div>
+          </nav>
+          <div class="side-foot">
+            <div class="side-foot-top"><span>Launch checklist</span><span>4 / 5</span></div>
+            <p>One step left. Your waitlist is ready to open.</p>
+            <div class="foot-bar"><i></i></div>
+          </div>
+        </aside>
+        <main class="dash-main">
+          <div class="dash-top">
+            <div>
+              <div class="dash-title">Referrals</div>
+              <div class="dash-sub">Every share moves someone up the queue.</div>
+            </div>
+            <div class="dash-actions">
+              <span class="chip"><span class="chip-dot"></span> Live</span>
+              <div class="avatar me">MC</div>
+              <div class="btn">Share waitlist</div>
+            </div>
+          </div>
+          <div class="stat-row">
+            <div class="stat"><label>Total members</label><b class="num" id="ref-total">2,847</b><small><em>+312</em> today</small></div>
+            <div class="stat"><label>Referrals</label><b class="num" id="ref-referrals">1,204</b><small><em>42%</em> of members</small></div>
+            <div class="stat"><label>Top referrer</label><b id="ref-top">Maya</b><small><em>+38</em> friends invited</small></div>
+          </div>
+          <div class="lower-grid">
+            <div class="panel-card">
+              <div class="panel-card-head">
+                <div>
+                  <div class="panel-card-title">Leaderboard</div>
+                  <div class="panel-card-sub">This week's movers</div>
+                </div>
+                <div class="mini-tabs"><span class="on">Week</span><span>All time</span></div>
+              </div>
+              <div class="board" id="board"></div>
+            </div>
+            <div class="invite-card">
+              <div class="invite-label">Your invite link</div>
+              <div class="invite-title">Bring your<br />people in.</div>
+              <div class="invite-link" id="invite-link">askrocko.com/halcyon?ref=maya</div>
+              <div class="copy-btn" id="copy-btn">Copy link</div>
+              <div class="mini-queue" id="mini-queue"></div>
+              <div class="invite-foot">Every referral moves you up the queue.</div>
+            </div>
+          </div>
+        </main>
+      </div>
+    </section>
+
+    <section class="panel" id="p-community">
+      <div id="community" class="ui">
+        <div class="community-top">
+          <div>
+            <div class="community-title">Community</div>
+            <div class="community-meta"><span>1,284 members</span><span class="online"><i></i> 38 online</span><span>Last active just now</span></div>
+          </div>
+          <div class="community-actions">
+            <span class="chip"><span class="chip-dot"></span> Live</span>
+            <div class="btn">New post</div>
+          </div>
+        </div>
+        <div class="community-tabs"><b>Feed</b><span>Roadmap</span><span>Changelog</span><span>Groups</span></div>
+        <div class="community-grid">
+          <div class="feed">
+            <div class="post">
+              <div class="post-head">
+                <div class="avatar" data-avatar="Jonas Weber"></div>
+                <div><div class="post-name">Jonas Weber</div><div class="post-meta">Member · 2h</div></div>
+              </div>
+              <div class="post-text">When do we launch? I've been checking my inbox every day.</div>
+              <div class="post-actions">
+                <span class="upvote" id="upvote-btn">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5m0 0-6 6m6-6 6 6"/></svg>
+                  <span id="upvote-count">128</span>
+                </span>
+                <span>12 replies</span><span>Share</span>
+              </div>
+              <div class="reply" id="founder-reply">
+                <div class="post-head">
+                  <div class="avatar" data-avatar="Maya Chen"></div>
+                  <div><div class="post-name">Maya Chen <span class="founder-badge">Founder</span></div><div class="post-meta">Just now</div></div>
+                </div>
+                <div class="post-text">Soon. You're already on the list. Bring a friend and move up.</div>
+              </div>
+            </div>
+            <div class="post">
+              <div class="post-head">
+                <div class="avatar" data-avatar="Sofia Rossi"></div>
+                <div><div class="post-name">Sofia Rossi</div><div class="post-meta">Member · 4h</div></div>
+              </div>
+              <div class="post-text">This is the first waitlist I've ever actually been excited about.</div>
+              <div class="post-actions"><span class="upvote"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5m0 0-6 6m6-6 6 6"/></svg> 84</span><span>7 replies</span><span>Share</span></div>
+            </div>
+          </div>
+          <div class="side-cards">
+            <div class="roadmap-card">
+              <div class="card-kicker">Roadmap</div>
+              <div class="road-item"><div class="road-top"><span>iOS app</span><span>842 votes</span></div><div class="road-bar"><i data-fill="0.84"></i></div></div>
+              <div class="road-item"><div class="road-top"><span>Shared albums</span><span>611 votes</span></div><div class="road-bar"><i data-fill="0.61"></i></div></div>
+              <div class="road-item"><div class="road-top"><span>Print books</span><span>398 votes</span></div><div class="road-bar"><i data-fill="0.40"></i></div></div>
+            </div>
+            <div class="live-feed-card">
+              <div class="card-kicker">Live activity</div>
+              <div class="feed-event"><i></i><div>Priya shared her invite link <span>· now</span></div></div>
+              <div class="feed-event"><i></i><div>Noah moved up 3 spots <span>· 1m</span></div></div>
+              <div class="feed-event"><i></i><div>Amara invited 2 friends <span>· 2m</span></div></div>
+            </div>
+            <div class="members-card">
+              <div class="avatar-stack" id="community-avatars"></div>
+              <div class="members-copy"><b>1,284 people</b> are rooting for you.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel" id="p-launch">
+      <div id="launch" class="ui">
+        <div class="launch-glow" id="launch-glow"></div>
+        <div class="launch-top">
+          <div class="launch-brand">
+            <div class="ws-mark">H</div>
+            <div><div class="launch-brand-name">Halcyon</div><div class="launch-brand-sub">Launch control</div></div>
+          </div>
+          <div class="launch-top-right">
+            <span class="launch-chip"><i></i> Go live</span>
+            <div class="avatar launch-me">MC</div>
+          </div>
+        </div>
+        <div class="launch-main">
+          <div class="countdown-card">
+            <div class="countdown-label">Doors open in</div>
+            <div class="clock" id="clock">00:09</div>
+            <div class="countdown-bar"><i id="countdown-bar"></i></div>
+            <div class="countdown-note">Everyone gets the email at once.</div>
+          </div>
+          <div class="launch-count-wrap">
+            <div class="launch-label">On the list</div>
+            <div class="launch-big num" id="launch-count">2,847</div>
+            <div class="launch-sub">people already waiting</div>
+          </div>
+        </div>
+        <div class="launch-bottom">
+          <div class="open-btn" id="open-btn">Open the doors
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14m0 0-6-6m6 6-6 6"/></svg>
+          </div>
+          <div class="open-note">The waitlist becomes the launch. No imports. No spreadsheets.</div>
+        </div>
+        <div class="launch-stats">
+          <div class="launch-stat"><span>Referrals</span><b>4,812</b></div>
+          <div class="launch-stat"><span>Emails confirmed</span><b>91%</b></div>
+          <div class="launch-stat"><span>Countries</span><b>62</b></div>
+        </div>
+        <div class="queue-strip" id="queue-strip"></div>
+      </div>
+    </section>
+
+  </div>
+
+  <div id="lower-scrim"></div>
+  <div id="vignette"></div>
+
+  <div id="toast-rail">
+    <div id="toast-label"><i></i> Live signups</div>
+    <div id="toast-stage"></div>
+  </div>
+
+  <div id="titles">
+    <div class="title t-center t-spark" id="title-spark">
+      <div class="line"><span>Every launch</span></div>
+      <div class="line"><span>starts with</span></div>
+      <div class="line big"><span>a <em class="accent">spark</em><i class="spark-dot"></i></span></div>
+    </div>
+    <div class="title t-center t-question" id="title-question">
+      <div class="line"><span>And one terrifying question.</span></div>
+    </div>
+    <div class="title t-center t-will" id="title-will">
+      <div class="line"><span>Will anyone</span></div>
+      <div class="line"><span>show up?</span></div>
+    </div>
+    <div class="title t-lower" id="title-yes">
+      <div class="rule-green"></div>
+      <div class="line"><span>Then one person says yes.</span></div>
+    </div>
+    <div class="title t-lower big" id="title-another1">
+      <div class="rule-green"></div>
+      <div class="line"><span>Then another.</span></div>
+    </div>
+    <div class="title t-lower big" id="title-another2">
+      <div class="rule-green"></div>
+      <div class="line"><span>And another.</span></div>
+    </div>
+    <div class="title t-lower" id="title-moving">
+      <div class="rule-green"></div>
+      <div class="line"><span>The line starts moving.</span></div>
+    </div>
+    <div class="title t-lower" id="title-share">
+      <div class="rule-green"></div>
+      <div class="line"><span>Every share moves</span></div>
+      <div class="line"><span>someone up.</span></div>
+    </div>
+    <div class="title t-lower" id="title-people">
+      <div class="rule-green"></div>
+      <div class="line"><span>Your people don't just wait.</span></div>
+      <div class="line big"><span>They rally.</span></div>
+    </div>
+    <div class="title t-center t-date" id="title-date">
+      <div class="line"><span>Launch day isn't a date.</span></div>
+    </div>
+    <div class="title t-center t-movement" id="title-movement">
+      <div class="line"><span>It's a</span></div>
+      <div class="line huge"><span>movement.</span></div>
+    </div>
+    <div class="title t-center t-launchday" id="title-launchday">
+      <div class="line"><span>Launch <em class="accent">day.</em></span></div>
+    </div>
+    <div class="title t-dropsub" id="title-dropsub">
+      <div class="line"><span><b>12,048</b> people were already waiting.</span></div>
+    </div>
+  </div>
+
+  <div id="dark">
+    <div id="intro-glow"></div>
+    <div class="intro-ring" id="ring1"></div>
+    <div class="intro-ring" id="ring2"></div>
+    <div id="intro-dot"></div>
+    <div id="breath-dot"></div>
+  </div>
+
+  <div id="drop">
+    <div id="drop-glow"></div>
+    <div class="drop-ring" id="drop-ring1"></div>
+    <div class="drop-ring" id="drop-ring2"></div>
+    <div class="drop-ring" id="drop-ring3"></div>
+    <div id="confetti"></div>
+    <div id="drop-text">
+      <div id="drop-inner">
+        <div class="title t-launchday" id="title-launchday2" style="position:relative;top:auto;left:auto;right:auto;">
+          <div class="line"><span>Launch <em class="accent">day.</em></span></div>
+        </div>
+        <div class="title t-dropsub" id="title-dropsub2" style="position:relative;top:auto;left:auto;right:auto;bottom:auto;margin-top:34px;">
+          <div class="line"><span><b>12,048</b> people were already waiting.</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="end">
+    <img id="end-logo" src="assets/logo-white.png" alt="Rocko" />
+    <div id="end-url">askrocko.com</div>
+    <div id="end-eyebrow">One dot. One line. One launch.</div>
+    <h1 id="end-headline">Waitlists that<br />grow <em>themselves.</em></h1>
+    <div id="end-cta"><span>Start free at askrocko.com</span><span class="arrow">→</span><span id="cta-shimmer"></span></div>
+    <div id="end-note">Free to start · Unlimited members</div>
+    <div id="end-panel">
+      <div id="end-panel-label">THE WAITLIST</div>
+      <div id="end-panel-live"><i></i> LIVE</div>
+      <div id="end-count" class="num">12,048</div>
+      <div id="end-count-label">people in line</div>
+      <div id="end-queue">
+        <div id="end-queue-line"></div>
+        <div id="end-pulse"></div>
+      </div>
+      <div id="end-panel-caption">From one dot to launch day.</div>
+      <div id="end-panel-tag">Halcyon</div>
+    </div>
+  </div>
+
+  <div id="flash"></div>
+  <div id="grain"></div>
+</div>
+<script src="main.js"></script>
+</body>
+</html>

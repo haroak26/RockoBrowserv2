@@ -1,0 +1,1050 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>Rocko — 30s launch film</title>
+<style>
+  @font-face {
+    font-family: "Inter";
+    font-style: normal;
+    font-weight: 100 900;
+    font-display: block;
+    src: url("assets/inter-latin.woff2") format("woff2");
+    unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA,
+      U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191,
+      U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+  }
+  @font-face {
+    font-family: "Inter";
+    font-style: normal;
+    font-weight: 100 900;
+    font-display: block;
+    src: url("assets/inter-latin-ext.woff2") format("woff2");
+    unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7,
+      U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F,
+      U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F,
+      U+A720-A7FF;
+  }
+
+  :root {
+    --green: #698f3f;
+    --green-soft: #8fb961;
+    --green-dark: #526f31;
+    --cream: #fbfaf8;
+    --ink: #0b0c09;
+    --muted: #8a8a80;
+    --line: #e3dfd4;
+  }
+
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: var(--cream);
+    overflow: hidden;
+  }
+  body {
+    font-family: "Inter", ui-sans-serif, system-ui, -apple-system, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: geometricPrecision;
+  }
+  #stage {
+    position: relative;
+    width: 1920px;
+    height: 1080px;
+    overflow: hidden;
+    background: var(--cream);
+    color: var(--ink);
+    font-feature-settings: "kern" 1, "liga" 1;
+  }
+  .scene {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    visibility: hidden;
+  }
+  .green { color: var(--green); }
+
+  #scene-intro { z-index: 10; }
+  #intro-line {
+    position: absolute;
+    top: 469px;
+    left: 960px;
+    width: 0;
+    height: 2px;
+    border-radius: 2px;
+    background: var(--green);
+    opacity: 0;
+  }
+  #crowd { position: absolute; inset: 0; }
+  .person {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 26px;
+    height: 26px;
+    margin-left: -13px;
+    margin-top: -13px;
+    border-radius: 999px;
+    background: var(--green);
+    opacity: 0;
+  }
+  .intro-headline {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 590px;
+    text-align: center;
+    line-height: 1;
+    letter-spacing: -0.045em;
+    opacity: 0;
+    will-change: transform, opacity;
+  }
+  #intro-t1 {
+    font-size: 50px;
+    font-weight: 400;
+    letter-spacing: -0.032em;
+  }
+  #intro-t2, #intro-t3 {
+    font-size: 84px;
+    font-weight: 500;
+  }
+
+  #scene-compare { z-index: 20; }
+  .split {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    width: 960px;
+    overflow: hidden;
+  }
+  .split-left {
+    left: 0;
+    background: #efede6;
+    clip-path: inset(0 0 0 100%);
+  }
+  .split-right {
+    left: 960px;
+    background: #0e100c;
+    clip-path: inset(0 100% 0 0);
+  }
+  .split-left::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background-image:
+      linear-gradient(to right, rgba(11, 12, 9, 0.045) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(11, 12, 9, 0.045) 1px, transparent 1px);
+    background-size: 80px 80px;
+  }
+  .split-right::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background-image: radial-gradient(rgba(251, 250, 248, 0.1) 1px, transparent 1px);
+    background-size: 44px 44px;
+  }
+  #compare-divider {
+    position: absolute;
+    left: 959px;
+    top: 470px;
+    width: 2px;
+    height: 0;
+    background: var(--green);
+    opacity: 0;
+    z-index: 3;
+  }
+  .cmp-header {
+    position: absolute;
+    top: 268px;
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 0.24em;
+    text-transform: uppercase;
+    opacity: 0;
+    z-index: 4;
+  }
+  .cmp-header.left {
+    left: 150px;
+    color: #8a877d;
+  }
+  .cmp-header.right {
+    left: 1110px;
+    color: var(--green-soft);
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .head-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 999px;
+    background: var(--green-soft);
+  }
+  .cmp-row {
+    position: absolute;
+    left: 0;
+    right: 0;
+    height: 112px;
+    opacity: 0;
+    z-index: 4;
+  }
+  .cmp-cell {
+    position: absolute;
+    top: 0;
+    width: 750px;
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    padding-bottom: 24px;
+    border-bottom: 1px solid;
+    font-size: 38px;
+    line-height: 1;
+    letter-spacing: -0.035em;
+  }
+  .cmp-cell.left {
+    left: 150px;
+    border-color: rgba(11, 12, 9, 0.12);
+    color: #6f6d65;
+  }
+  .cmp-cell.right {
+    left: 1110px;
+    border-color: rgba(251, 250, 248, 0.12);
+    color: #f7f5ee;
+    font-weight: 500;
+  }
+  .cmp-kicker {
+    position: absolute;
+    top: -22px;
+    left: 50px;
+    font-size: 10.5px;
+    font-weight: 600;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+  }
+  .cmp-cell.left .cmp-kicker { color: #a4a198; }
+  .cmp-cell.right .cmp-kicker { color: #74875e; }
+  .cmp-icon {
+    flex: 0 0 auto;
+    width: 30px;
+    height: 30px;
+    border-radius: 999px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .cmp-icon.x {
+    border: 1.5px solid rgba(11, 12, 9, 0.2);
+    color: #a7a399;
+  }
+  .cmp-icon.check {
+    background: var(--green);
+    color: #ffffff;
+  }
+  #cmp-pill {
+    position: absolute;
+    left: 50%;
+    top: 892px;
+    transform: translate(-50%, 18px);
+    padding: 14px 24px;
+    border-radius: 999px;
+    background: var(--cream);
+    border: 1px solid rgba(11, 12, 9, 0.12);
+    font-size: 18px;
+    letter-spacing: -0.01em;
+    color: var(--ink);
+    opacity: 0;
+    z-index: 5;
+    white-space: nowrap;
+  }
+  #cmp-pill b { color: var(--green); font-weight: 600; }
+
+  #scene-features { z-index: 30; background: var(--cream); }
+  #feat-eyebrow {
+    position: absolute;
+    left: 160px;
+    top: 196px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 0.24em;
+    text-transform: uppercase;
+    color: var(--green);
+    opacity: 0;
+  }
+  #feat-eyebrow::before {
+    content: "";
+    width: 34px;
+    height: 2px;
+    border-radius: 2px;
+    background: var(--green);
+  }
+  #feat-rule {
+    position: absolute;
+    left: 160px;
+    top: 248px;
+    width: 1600px;
+    height: 1px;
+    background: var(--line);
+  }
+  .feat-layer {
+    position: absolute;
+    left: 160px;
+    top: 360px;
+    width: 1380px;
+    opacity: 0;
+  }
+  .feat-index {
+    margin-bottom: 20px;
+    font-size: 14px;
+    font-weight: 600;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: var(--green);
+  }
+  .feat-text {
+    font-size: 74px;
+    font-weight: 500;
+    line-height: 1.02;
+    letter-spacing: -0.05em;
+    white-space: nowrap;
+  }
+  #feat-icons {
+    position: absolute;
+    left: 1500px;
+    top: 358px;
+    width: 180px;
+    height: 180px;
+  }
+  .feat-icon svg {
+    width: 68px;
+    height: 68px;
+  }
+  .feat-icon {
+    position: absolute;
+    inset: 0;
+    border-radius: 999px;
+    border: 1.5px solid rgba(105, 143, 63, 0.34);
+    background: rgba(105, 143, 63, 0.06);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--green);
+    opacity: 0;
+  }
+  #feat-progress {
+    position: absolute;
+    left: 160px;
+    top: 828px;
+    display: flex;
+    gap: 12px;
+  }
+  .feat-bar {
+    position: relative;
+    width: 46px;
+    height: 4px;
+    border-radius: 4px;
+    overflow: hidden;
+    background: #dedacd;
+  }
+  .feat-bar i {
+    position: absolute;
+    inset: 0 auto 0 0;
+    width: 0;
+    background: var(--green);
+    border-radius: 4px;
+  }
+
+  #scene-momentum { z-index: 40; }
+  #mom-chip {
+    position: absolute;
+    left: 50%;
+    top: 300px;
+    transform: translate(-50%, 16px);
+    padding: 10px 18px;
+    border-radius: 999px;
+    background: rgba(105, 143, 63, 0.1);
+    border: 1px solid rgba(105, 143, 63, 0.28);
+    color: var(--green-dark);
+    font-size: 14px;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    opacity: 0;
+    white-space: nowrap;
+  }
+  #mom-counter {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 392px;
+    text-align: center;
+    font-size: 156px;
+    font-weight: 600;
+    line-height: 1;
+    letter-spacing: -0.065em;
+    font-variant-numeric: tabular-nums;
+    opacity: 0;
+  }
+  #mom-label {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 572px;
+    text-align: center;
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 0.24em;
+    text-transform: uppercase;
+    color: var(--muted);
+    opacity: 0;
+  }
+  #mom-avatars {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 640px;
+    display: flex;
+    justify-content: center;
+    gap: 10px;
+  }
+  .avatar {
+    width: 46px;
+    height: 46px;
+    border-radius: 999px;
+    opacity: 0;
+  }
+  #mom-headline {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 752px;
+    text-align: center;
+    font-size: 54px;
+    font-weight: 500;
+    letter-spacing: -0.045em;
+    opacity: 0;
+  }
+
+  #scene-end { z-index: 50; background: var(--green); }
+  #end-bg { position: absolute; inset: 0; }
+  #end-bg::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background-image: radial-gradient(rgba(251, 250, 248, 0.14) 1.3px, transparent 1.3px);
+    background-size: 56px 56px;
+    opacity: 0.24;
+    -webkit-mask-image: radial-gradient(ellipse 78% 78% at 50% 50%, #000 10%, transparent 78%);
+    mask-image: radial-gradient(ellipse 78% 78% at 50% 50%, #000 10%, transparent 78%);
+  }
+  #end-logo {
+    position: absolute;
+    left: 120px;
+    top: 92px;
+    width: 300px;
+    height: auto;
+    opacity: 0;
+  }
+  #end-url {
+    position: absolute;
+    right: 120px;
+    top: 112px;
+    font-size: 17px;
+    font-weight: 500;
+    letter-spacing: 0.04em;
+    color: rgba(251, 250, 248, 0.74);
+    opacity: 0;
+  }
+  #end-eyebrow {
+    position: absolute;
+    left: 120px;
+    top: 356px;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.24em;
+    text-transform: uppercase;
+    color: rgba(251, 250, 248, 0.66);
+    opacity: 0;
+  }
+  #end-headline {
+    position: absolute;
+    left: 120px;
+    top: 402px;
+    margin: 0;
+    font-size: 84px;
+    font-weight: 500;
+    line-height: 0.99;
+    letter-spacing: -0.05em;
+    color: var(--cream);
+    opacity: 0;
+  }
+  #end-cta {
+    position: absolute;
+    left: 120px;
+    top: 696px;
+    display: inline-flex;
+    align-items: center;
+    gap: 14px;
+    padding: 22px 34px;
+    border-radius: 999px;
+    background: var(--cream);
+    color: var(--green-dark);
+    font-size: 22px;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    white-space: nowrap;
+    overflow: hidden;
+    opacity: 0;
+  }
+  #end-cta .arrow {
+    font-size: 24px;
+    line-height: 1;
+    transform: translateY(-1px);
+  }
+  #cta-shimmer {
+    position: absolute;
+    top: -40%;
+    bottom: -40%;
+    width: 160px;
+    left: 0;
+    background: linear-gradient(100deg, rgba(105, 143, 63, 0) 0%, rgba(105, 143, 63, 0.13) 50%, rgba(105, 143, 63, 0) 100%);
+    transform: translateX(-180px) rotate(8deg);
+    pointer-events: none;
+  }
+  #end-note {
+    position: absolute;
+    left: 120px;
+    top: 794px;
+    font-size: 14px;
+    font-weight: 500;
+    letter-spacing: 0.05em;
+    color: rgba(251, 250, 248, 0.6);
+    opacity: 0;
+  }
+  #end-panel {
+    position: absolute;
+    left: 1180px;
+    top: 340px;
+    width: 620px;
+    height: 360px;
+    border: 1.5px solid rgba(251, 250, 248, 0.24);
+    border-radius: 28px;
+    opacity: 0;
+  }
+  #end-panel-label {
+    position: absolute;
+    left: 40px;
+    top: 34px;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: rgba(251, 250, 248, 0.58);
+  }
+  #end-queue {
+    position: absolute;
+    left: 40px;
+    right: 40px;
+    top: 174px;
+    height: 28px;
+  }
+  #end-queue-line {
+    position: absolute;
+    left: 0;
+    top: 13px;
+    height: 1px;
+    width: 0;
+    background: rgba(251, 250, 248, 0.34);
+  }
+  .queue-dot {
+    position: absolute;
+    top: 4px;
+    width: 18px;
+    height: 18px;
+    border-radius: 999px;
+    background: rgba(251, 250, 248, 0.92);
+    opacity: 0;
+  }
+  #end-pulse {
+    position: absolute;
+    top: -1px;
+    left: 526px;
+    width: 28px;
+    height: 28px;
+    border-radius: 999px;
+    background: var(--cream);
+    opacity: 0;
+  }
+  #end-panel-caption {
+    position: absolute;
+    left: 40px;
+    bottom: 34px;
+    font-size: 14px;
+    font-weight: 500;
+    letter-spacing: 0.02em;
+    color: rgba(251, 250, 248, 0.68);
+    opacity: 0;
+  }
+
+  #wipe-cream, #wipe-green {
+    position: absolute;
+    inset: 0;
+    z-index: 60;
+    transform: translate3d(0, 1080px, 0);
+    visibility: hidden;
+  }
+  #wipe-cream {
+    background: var(--cream);
+    border-top: 2px solid var(--green);
+  }
+  #wipe-green {
+    background: var(--green);
+    border-top: 2px solid var(--cream);
+  }
+  #grain {
+    position: absolute;
+    inset: 0;
+    z-index: 70;
+    pointer-events: none;
+    opacity: 0.032;
+    mix-blend-mode: multiply;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='260' height='260'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.55'/%3E%3C/svg%3E");
+    background-size: 260px 260px;
+  }
+</style>
+</head>
+<body>
+<div id="stage">
+
+  <section id="scene-intro" class="scene">
+    <div id="intro-line"></div>
+    <div id="crowd"></div>
+    <div id="intro-t1" class="intro-headline">Every launch starts with one person.</div>
+    <div id="intro-t2" class="intro-headline">Then a crowd.</div>
+    <div id="intro-t3" class="intro-headline">Or one <span class="green">clear</span> line.</div>
+  </section>
+
+  <section id="scene-compare" class="scene">
+    <div id="split-left" class="split split-left"></div>
+    <div id="split-right" class="split split-right"></div>
+    <div id="compare-divider"></div>
+    <div id="cmp-head-left" class="cmp-header left">The old way</div>
+    <div id="cmp-head-right" class="cmp-header right"><span class="head-dot"></span>Rocko</div>
+    <div id="cmp-rows"></div>
+    <div id="cmp-pill">Same launch. <b>Better line.</b></div>
+  </section>
+
+  <section id="scene-features" class="scene">
+    <div id="feat-eyebrow">What you get</div>
+    <div id="feat-rule"></div>
+    <div id="feat-layers">
+      <div class="feat-layer"><div class="feat-index">01</div><div class="feat-text">One signup page.</div></div>
+      <div class="feat-layer"><div class="feat-index">02</div><div class="feat-text">Referrals that reward.</div></div>
+      <div class="feat-layer"><div class="feat-index">03</div><div class="feat-text">Double opt-in, built in.</div></div>
+      <div class="feat-layer"><div class="feat-index">04</div><div class="feat-text">Analytics and community.</div></div>
+      <div class="feat-layer"><div class="feat-index">Rocko</div><div class="feat-text green">All in one place.</div></div>
+    </div>
+    <div id="feat-icons">
+      <div class="feat-icon">
+        <svg width="62" height="62" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="16" y="9" width="32" height="46" rx="4"/><path d="M24 23h16M24 32h16M24 41h10"/></svg>
+      </div>
+      <div class="feat-icon">
+        <svg width="62" height="62" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M32 51V15m0 0L19 28m13-13 13 13"/><path d="M18 51h28"/></svg>
+      </div>
+      <div class="feat-icon">
+        <svg width="62" height="62" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="17" width="46" height="31" rx="4"/><path d="m12 21 20 15 20-15"/></svg>
+      </div>
+      <div class="feat-icon">
+        <svg width="62" height="62" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 50V33m12 17V20m13 30V38m13 12V14"/></svg>
+      </div>
+      <div class="feat-icon">
+        <svg width="62" height="62" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 32h46"/><circle cx="18" cy="32" r="3.4" fill="currentColor" stroke="none"/><circle cx="32" cy="32" r="3.4" fill="currentColor" stroke="none"/><circle cx="46" cy="32" r="3.4" fill="currentColor" stroke="none"/></svg>
+      </div>
+    </div>
+    <div id="feat-progress">
+      <div class="feat-bar"><i></i></div>
+      <div class="feat-bar"><i></i></div>
+      <div class="feat-bar"><i></i></div>
+      <div class="feat-bar"><i></i></div>
+    </div>
+  </section>
+
+  <section id="scene-momentum" class="scene">
+    <div id="mom-chip">↑ 34% from referrals</div>
+    <div id="mom-counter">0</div>
+    <div id="mom-label">Members on the list</div>
+    <div id="mom-avatars"></div>
+    <div id="mom-headline">Launch with momentum.</div>
+  </section>
+
+  <section id="scene-end" class="scene">
+    <div id="end-bg"></div>
+    <img id="end-logo" src="assets/logo-white.png" alt="Rocko" />
+    <div id="end-url">askrocko.com</div>
+    <div id="end-eyebrow">One dot. One line. One place.</div>
+    <h2 id="end-headline">Waitlists that<br />grow themselves.</h2>
+    <div id="end-cta"><span>Start free at askrocko.com</span><span class="arrow">→</span><span id="cta-shimmer"></span></div>
+    <div id="end-note">Free to start · Unlimited members</div>
+    <div id="end-panel">
+      <div id="end-panel-label">The waitlist</div>
+      <div id="end-queue">
+        <div id="end-queue-line"></div>
+        <div id="end-pulse"></div>
+      </div>
+      <div id="end-panel-caption">One clear line.</div>
+    </div>
+  </section>
+
+  <div id="wipe-cream"></div>
+  <div id="wipe-green"></div>
+  <div id="grain"></div>
+</div>
+
+<script>
+  const $ = (id) => document.getElementById(id);
+  const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+  const lerp = (a, b, p) => a + (b - a) * p;
+  const prog = (t, a, b) => clamp((t - a) / (b - a), 0, 1);
+  const outCubic = (x) => 1 - Math.pow(1 - x, 3);
+  const inOutCubic = (x) => (x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2);
+  const outQuint = (x) => 1 - Math.pow(1 - x, 5);
+  const outBack = (x) => {
+    const c1 = 1.70158;
+    const c3 = c1 + 1;
+    return 1 + c3 * Math.pow(x - 1, 3) + c1 * Math.pow(x - 1, 2);
+  };
+  const ease = (x) => inOutCubic(clamp(x, 0, 1));
+
+  const sceneIntro = $("scene-intro");
+  const sceneCompare = $("scene-compare");
+  const sceneFeatures = $("scene-features");
+  const sceneMomentum = $("scene-momentum");
+  const sceneEnd = $("scene-end");
+
+  const introT1 = $("intro-t1");
+  const introT2 = $("intro-t2");
+  const introT3 = $("intro-t3");
+  const introLine = $("intro-line");
+
+  const scatter = [
+    [380, 240], [1540, 230], [300, 360], [1620, 350], [520, 190],
+    [1400, 200], [720, 280], [1200, 280], [440, 470], [1480, 470],
+    [260, 560], [1660, 560], [620, 800], [1300, 800], [820, 160],
+    [1100, 160], [700, 860], [1220, 860]
+  ];
+  const sizeFactors = [1, 0.72, 0.9, 0.65, 0.8, 0.7, 1.05, 0.75, 0.85, 0.6, 0.95, 0.7, 0.8, 0.65, 1, 0.75, 0.9, 0.6, 0.8];
+  const dots = [];
+  const crowd = $("crowd");
+  for (let i = 0; i < 19; i++) {
+    const el = document.createElement("div");
+    el.className = "person";
+    crowd.appendChild(el);
+    dots.push({ el });
+  }
+
+  const rowData = [
+    { kicker: "Signups", old: "5 tabs", next: "One page" },
+    { kicker: "Referrals", old: "Manual", next: "Automatic" },
+    { kicker: "Email", old: "Copy + paste", next: "Double opt-in" },
+    { kicker: "Insight", old: "Guesswork", next: "Analytics" }
+  ];
+  const cmpRows = [];
+  const rowsWrap = $("cmp-rows");
+  const iconX = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg>`;
+  const iconCheck = `<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.6 4.6L19 7.6"/></svg>`;
+  rowData.forEach((row, i) => {
+    const el = document.createElement("div");
+    el.className = "cmp-row";
+    el.style.top = `${396 + i * 108}px`;
+    el.innerHTML = `
+      <div class="cmp-cell left">
+        <span class="cmp-icon x">${iconX}</span>
+        <span>${row.old}</span>
+        <span class="cmp-kicker">${row.kicker}</span>
+      </div>
+      <div class="cmp-cell right">
+        <span class="cmp-icon check">${iconCheck}</span>
+        <span>${row.next}</span>
+        <span class="cmp-kicker">${row.kicker}</span>
+      </div>`;
+    rowsWrap.appendChild(el);
+    cmpRows.push(el);
+  });
+
+  const splitLeft = $("split-left");
+  const splitRight = $("split-right");
+  const divider = $("compare-divider");
+  const cmpHeadLeft = $("cmp-head-left");
+  const cmpHeadRight = $("cmp-head-right");
+  const cmpPill = $("cmp-pill");
+
+  const featEyebrow = $("feat-eyebrow");
+  const featLayers = Array.from(document.querySelectorAll(".feat-layer"));
+  const featIcons = Array.from(document.querySelectorAll(".feat-icon"));
+  const featBars = Array.from(document.querySelectorAll(".feat-bar i"));
+  const featStarts = [12.85, 14.05, 15.25, 16.45, 17.65];
+  const featEnds = [14.05, 15.25, 16.45, 17.65, 18.6];
+
+  const momChip = $("mom-chip");
+  const momCounter = $("mom-counter");
+  const momLabel = $("mom-label");
+  const momAvatars = $("mom-avatars");
+  const momHeadline = $("mom-headline");
+  const avatarColors = ["#8fb961", "#7da34f", "#698f3f", "#577c35", "#4a6a2b", "#8fb961", "#7da34f", "#698f3f", "#577c35", "#4a6a2b", "#8fb961", "#7da34f", "#698f3f", "#577c35"];
+  const avatars = avatarColors.map((color, i) => {
+    const el = document.createElement("div");
+    el.className = "avatar";
+    el.style.background = color;
+    momAvatars.appendChild(el);
+    return { el, start: 19.15 + i * 0.06 };
+  });
+
+  const endLogo = $("end-logo");
+  const endUrl = $("end-url");
+  const endEyebrow = $("end-eyebrow");
+  const endHeadline = $("end-headline");
+  const endPanel = $("end-panel");
+  const endPanelCaption = $("end-panel-caption");
+  const endQueueLine = $("end-queue-line");
+  const endPulse = $("end-pulse");
+  const endCta = $("end-cta");
+  const endNote = $("end-note");
+  const ctaShimmer = $("cta-shimmer");
+  const queueDots = [];
+  const queueWrap = $("end-queue");
+  for (let i = 0; i < 11; i++) {
+    const el = document.createElement("div");
+    el.className = "queue-dot";
+    el.style.left = `${i * 50 - 9}px`;
+    queueWrap.appendChild(el);
+    queueDots.push({ el, x: i * 50 });
+  }
+
+  const wipeCream = $("wipe-cream");
+  const wipeGreen = $("wipe-green");
+
+  function setScene(el, op) {
+    el.style.opacity = clamp(op, 0, 1);
+    el.style.visibility = op > 0.002 ? "visible" : "hidden";
+  }
+
+  function headline(el, start, dur, outStart, outDur) {
+    const pin = outCubic(prog(renderT, start, start + dur));
+    const pout = outCubic(prog(renderT, outStart, outStart + outDur));
+    el.style.opacity = clamp(pin - pout, 0, 1);
+    el.style.transform = `translate3d(0, ${(1 - pin) * 28 - pout * 18}px, 0)`;
+  }
+
+  let renderT = 0;
+
+  function renderAt(t) {
+    renderT = t;
+
+    setScene(sceneIntro, 1 - prog(t, 7.0, 7.45));
+    setScene(sceneCompare, prog(t, 7.08, 7.3) * (1 - prog(t, 12.35, 12.85)));
+    setScene(sceneFeatures, prog(t, 12.72, 12.92) * (1 - prog(t, 18.4, 18.62)));
+    setScene(sceneMomentum, prog(t, 18.45, 18.7));
+    setScene(sceneEnd, prog(t, 23.18, 23.3));
+
+    const snap = ease(prog(t, 5.8, 6.32));
+    dots.forEach((dot, i) => {
+      const lineX = 960 + (i - 9) * 34;
+      let x = 960;
+      let y = 470;
+      let op = 0;
+      let scale = 1;
+
+      if (i === 0) {
+        const pin = clamp((t - 0.2) / 0.58, 0, 1);
+        const pop = outBack(pin);
+        op = clamp(pin, 0, 1);
+        scale = Math.max(0, pop);
+        if (t > 0.55 && t < 2.9) {
+          scale *= 1 + 0.11 * Math.sin((t - 0.55) * 4.2) * clamp((t - 0.55) / 0.4, 0, 1);
+        }
+      } else {
+        const start = 2.85 + (i - 1) * 0.06;
+        const pin = clamp((t - start) / 0.42, 0, 1);
+        const pop = outBack(pin);
+        op = clamp(pin, 0, 1);
+        scale = sizeFactors[i] * (0.55 + 0.45 * Math.max(0, pop));
+        [x, y] = scatter[i - 1];
+      }
+
+      if (snap > 0) {
+        x = lerp(x, lineX, snap);
+        y = lerp(y, 470, snap);
+        scale = lerp(scale, 0.62, snap);
+        if (t > 6.1 && t < 7.0) {
+          scale += 0.035 * Math.sin((t - 6.1) * 4.6 + i * 0.52) * (1 - prog(t, 6.6, 7.0));
+        }
+      }
+
+      dot.el.style.opacity = op;
+      dot.el.style.transform = `translate3d(${x}px, ${y}px, 0) scale(${scale})`;
+    });
+
+    const lineP = outCubic(prog(t, 5.82, 6.3));
+    introLine.style.width = `${620 * lineP}px`;
+    introLine.style.left = `${960 - 310 * lineP}px`;
+    introLine.style.opacity = 0.34 * lineP;
+
+    headline(introT1, 0.72, 0.6, 2.6, 0.34);
+    headline(introT2, 3.24, 0.52, 5.55, 0.3);
+    headline(introT3, 6.18, 0.5, 7.14, 0.3);
+
+    const splitP = inOutCubic(prog(t, 7.35, 8.15));
+    splitLeft.style.clipPath = `inset(0 0 0 ${(1 - splitP) * 100}%)`;
+    splitRight.style.clipPath = `inset(0 ${(1 - splitP) * 100}% 0 0)`;
+
+    const divP = outCubic(prog(t, 7.14, 7.84));
+    divider.style.height = `${1080 * divP}px`;
+    divider.style.top = `${470 - 470 * divP}px`;
+    divider.style.opacity = 0.9 * divP;
+
+    const headP = outCubic(prog(t, 7.82, 8.3));
+    cmpHeadLeft.style.opacity = headP;
+    cmpHeadLeft.style.transform = `translate3d(0, ${(1 - headP) * 18}px, 0)`;
+    cmpHeadRight.style.opacity = headP;
+    cmpHeadRight.style.transform = `translate3d(0, ${(1 - headP) * 18}px, 0)`;
+
+    cmpRows.forEach((el, i) => {
+      const start = 8.38 + i * 0.55;
+      const p = outCubic(prog(t, start, start + 0.4));
+      el.style.opacity = p;
+      el.style.transform = `translate3d(0, ${(1 - p) * 26}px, 0)`;
+    });
+
+    const pillP = outCubic(prog(t, 10.88, 11.32));
+    cmpPill.style.opacity = pillP;
+    cmpPill.style.transform = `translate(-50%, ${(1 - pillP) * 18}px)`;
+
+    const eyebrowP = outCubic(prog(t, 12.78, 13.0));
+    featEyebrow.style.opacity = eyebrowP * (1 - prog(t, 18.4, 18.6));
+    featEyebrow.style.transform = `translate3d(0, ${(1 - eyebrowP) * 14}px, 0)`;
+
+    featLayers.forEach((el, i) => {
+      const start = featStarts[i];
+      const end = featEnds[i];
+      const pin = outCubic(clamp((t - start) / 0.4, 0, 1));
+      const pout = outCubic(clamp((t - end) / 0.28, 0, 1));
+      const op = clamp(pin - pout, 0, 1);
+      el.style.opacity = op * (1 - prog(t, 18.4, 18.6));
+      el.style.transform = `translate3d(0, ${(1 - pin) * 58 - pout * 48}px, 0)`;
+    });
+
+    featIcons.forEach((el, i) => {
+      const start = featStarts[i];
+      const end = featEnds[i];
+      const pin = outCubic(clamp((t - start) / 0.38, 0, 1));
+      const pout = outCubic(clamp((t - end) / 0.26, 0, 1));
+      const op = clamp(pin - pout, 0, 1);
+      el.style.opacity = op * (1 - prog(t, 18.4, 18.6));
+      el.style.transform = `translate3d(${(1 - pin) * 18}px, 0, 0) scale(${lerp(0.92, 1, pin)})`;
+    });
+
+    featBars.forEach((bar, i) => {
+      const start = featStarts[i];
+      const fill = clamp((t - start) / 0.36, 0, 1);
+      bar.style.width = `${fill * 100}%`;
+    });
+    $("feat-progress").style.gap = `${12 * (1 - prog(t, 17.65, 18.12))}px`;
+
+    const counterP = outCubic(prog(t, 18.7, 20.5));
+    momCounter.textContent = Math.round(1284 * counterP).toLocaleString("en-US");
+    const momIn = outCubic(prog(t, 18.5, 18.78));
+    momCounter.style.opacity = momIn;
+    momCounter.style.transform = `translate3d(0, ${(1 - momIn) * 20}px, 0)`;
+
+    const labelP = outCubic(prog(t, 19.0, 19.35));
+    momLabel.style.opacity = labelP;
+    momLabel.style.transform = `translate3d(0, ${(1 - labelP) * 14}px, 0)`;
+
+    const chipP = outCubic(prog(t, 19.62, 20.0));
+    momChip.style.opacity = chipP;
+    momChip.style.transform = `translate(-50%, ${(1 - chipP) * 16}px)`;
+
+    avatars.forEach(({ el, start }) => {
+      const p = clamp((t - start) / 0.38, 0, 1);
+      const pop = Math.max(0, outBack(p));
+      el.style.opacity = clamp(p * 1.4, 0, 1);
+      el.style.transform = `scale(${0.6 + 0.4 * pop})`;
+    });
+
+    const momHeadP = outCubic(prog(t, 20.82, 21.25));
+    momHeadline.style.opacity = momHeadP;
+    momHeadline.style.transform = `translate3d(0, ${(1 - momHeadP) * 30}px, 0)`;
+
+    const logoP = outCubic(prog(t, 23.4, 24.1));
+    endLogo.style.opacity = logoP;
+    endLogo.style.transform = `translate3d(0, ${(1 - logoP) * 18}px, 0)`;
+
+    const urlP = outCubic(prog(t, 23.75, 24.25));
+    endUrl.style.opacity = urlP;
+    endUrl.style.transform = `translate3d(0, ${(1 - urlP) * 10}px, 0)`;
+
+    const endEyebrowP = outCubic(prog(t, 24.2, 24.7));
+    endEyebrow.style.opacity = endEyebrowP;
+    endEyebrow.style.transform = `translate3d(0, ${(1 - endEyebrowP) * 14}px, 0)`;
+
+    const endHeadP = outCubic(prog(t, 24.3, 25.0));
+    endHeadline.style.opacity = endHeadP;
+    endHeadline.style.transform = `translate3d(0, ${(1 - endHeadP) * 28}px, 0)`;
+
+    const panelP = outCubic(prog(t, 24.55, 25.2));
+    endPanel.style.opacity = panelP;
+    endPanel.style.transform = `translate3d(0, ${(1 - panelP) * 20}px, 0)`;
+
+    const queueP = outCubic(prog(t, 25.0, 25.9));
+    endQueueLine.style.width = `${540 * queueP}px`;
+    queueDots.forEach(({ el, x }) => {
+      el.style.opacity = clamp((540 * queueP - x) / 30, 0, 1);
+    });
+
+    const captionP = outCubic(prog(t, 25.9, 26.35));
+    endPanelCaption.style.opacity = captionP * 0.9;
+    endPanelCaption.style.transform = `translate3d(0, ${(1 - captionP) * 10}px, 0)`;
+
+    const pulseP = clamp((t - 25.9) / 0.5, 0, 1);
+    const pulse = 1 + 0.16 * Math.sin((t - 25.9) * 5.2);
+    endPulse.style.opacity = pulseP * (0.86 + 0.14 * Math.sin((t - 25.9) * 5.2));
+    endPulse.style.transform = `scale(${pulseP * pulse})`;
+
+    const ctaP = outCubic(prog(t, 26.2, 26.9));
+    endCta.style.opacity = ctaP;
+    endCta.style.transform = `translate3d(0, ${(1 - ctaP) * 22}px, 0)`;
+
+    const noteP = outCubic(prog(t, 27.0, 27.5));
+    endNote.style.opacity = noteP;
+    endNote.style.transform = `translate3d(0, ${(1 - noteP) * 10}px, 0)`;
+
+    const shimmerP = prog(t, 28.1, 28.8);
+    ctaShimmer.style.transform = `translateX(${lerp(-180, 700, shimmerP)}px) rotate(8deg)`;
+    ctaShimmer.style.opacity = shimmerP > 0 && shimmerP < 1 ? 1 : 0;
+
+    const creamP = inOutCubic(prog(t, 12.35, 12.85));
+    wipeCream.style.transform = `translate3d(0, ${(1 - creamP) * 1080}px, 0)`;
+    wipeCream.style.visibility = t > 12.34 && t < 12.94 ? "visible" : "hidden";
+
+    const greenP = inOutCubic(prog(t, 22.75, 23.25));
+    wipeGreen.style.transform = `translate3d(0, ${(1 - greenP) * 1080}px, 0)`;
+    wipeGreen.style.visibility = t > 22.74 && t < 23.3 ? "visible" : "hidden";
+  }
+
+  window.renderAt = renderAt;
+  renderAt(0);
+
+  Promise.all([
+    document.fonts.load('400 54px "Inter"'),
+    document.fonts.load('500 84px "Inter"'),
+    document.fonts.load('600 156px "Inter"'),
+    endLogo.decode().catch(() => {})
+  ]).then(() => document.fonts.ready).then(() => {
+    renderAt(0);
+    window.ready = true;
+  });
+</script>
+</body>
+</html>

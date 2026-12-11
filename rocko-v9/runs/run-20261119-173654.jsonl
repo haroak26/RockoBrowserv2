@@ -1,0 +1,26 @@
+{"t": 0.0, "kind": "run_start", "prompt": "What is the latest stable Node.js version?"}
+{"t": 0.17, "kind": "decision_call", "tokens": 174, "questions": ["useful", "mode"], "ms": 168}
+{"t": 0.17, "kind": "triage", "useful": true, "mode": "agentic", "p_useful": 0.928, "p_mode": "agentic 82%, direct 18%"}
+{"t": 0.41, "kind": "decision_call", "tokens": 3335, "questions": ["action", "skill"], "ms": 239}
+{"t": 0.41, "kind": "deliberation", "turn": 1, "text": "considering the next action: search 98%, read_skill 1% (confidence 0.98)."}
+{"t": 2.28, "kind": "fill", "task": "search_query", "value": "latest stable node.js version"}
+{"t": 2.8, "kind": "fill", "task": "narrate", "value": "I'm about to search for the latest stable Node.js version."}
+{"t": 2.8, "kind": "say", "turn": 1, "text": "I'm about to search for the latest stable Node.js version."}
+{"t": 2.8, "kind": "decision", "turn": 1, "action": "search", "confidence": 0.9783905253796483}
+{"t": 2.8, "kind": "tool_start", "name": "web_search", "arg": "latest stable node.js version"}
+{"t": 3.76, "kind": "tool", "name": "web_search", "ok": true, "chars": 1958, "arg": "latest stable node.js version", "preview": "SEARCH RESULTS for \"latest stable node.js version\":\n1. http://nodejs.org/en/feed/releases.xml\n   http://nodejs.org/en/feed/releases.xml\n   Node.js Blog: Releases\n\nNode.js 26.13.1 (", "sources": [{"title": "http://nodejs.org/en/feed/releases.xml", "url": "http://nodejs.org/en/feed/releases.xml", "excerpt": "Node.js Blog: Releases\n\nNode.js 26.13.1 (LTS)\n\nPublished: Wed, 11 Nov 2026 16:45:20 GMT  ·  Link: nodejs.org/en/blog/release/v26.13.1\n\nNode.js 24.22.3 (LTS)\n\nPublished: Wed, 11 Nov 2026 16:45:11 GMT  ·  Link: nodejs.org/en/blog/release/v24.22.3\n\nNode.js 22.23.5 (LTS)\n\nPublished: "}, {"title": "Node.js", "url": "https://nodejs.org/en/blog/release", "excerpt": "[Node.js 27.0.0-alpha.0.1.1 (Alpha)](nodejs.org/en/blog/release/v27.0.0-alpha.0.1.1) [Releases](nodejs.org/en/blog/release) [Node.js 27.0.0-alpha.0.1.1 (Alpha)](nodejs.org/en/blog/release/v27.0.0-alpha.0.1.1)\n\nADH\n\nAntoine du Hamel\n\nNov 17, 2026\n\n[Node.js 27.0.0-alpha.0.1.0 (Alph"}, {"title": "Node.js — Run JavaScript Everywhere", "url": "https://nodejs.org/en", "excerpt": "[](nodejs.org/en)\n\n[Learn](nodejs.org/learn) [About](nodejs.org/en/about) [Download](nodejs.org/en/download) [Blog](nodejs.org/en/blog) [Docs](nodejs.org/docs/latest/api/) [Beta Docs](beta.docs.nodejs.org/) [Contribute](github.com/nodejs/node/blob/main/CONTRIBUTING.md)\n\nStart typ"}, {"title": "Node.js — Node.js Releases", "url": "https://nodejs.org/en/about/previous-releases?trk=public_post_comment-text", "excerpt": "* Code of Conduct\n\nNode.js Releases\n\nCommercial support for versions past the Maintenance LTS phase is available through our OpenJS Ecosystem Sustainability Program partners\nMajor Node.js versions enter Current release status for six months, which gives library authors time to ad"}, {"title": "Node.js — Node.js 26.13.1 (LTS)", "url": "https://nodejs.org/en/blog/release/v26.13.1", "excerpt": "# Node.js 26.13.1 (LTS)\n\n[ADH](github.com/aduh95)\n\nAntoine du Hamel\n\nNode.js 26.13.1 (LTS)\n\n## 2026-11-11, Version 26.13.1 'Lithium' (LTS), @aduh95\n\nThis is a security release.\n\n### Notable Changes\n\n* (CVE-2026-123863) http2: release headers when a stream is removed (Matteo Colli"}]}
+{"t": 4.03, "kind": "decision_call", "tokens": 4070, "questions": ["action", "skill", "fetch_url"], "ms": 269}
+{"t": 4.03, "kind": "deliberation", "turn": 2, "text": "considering the next action: fetch 55%, finish 31%, search 12% (confidence 0.44)."}
+{"t": 6.95, "kind": "fill", "task": "narrate", "value": "I'm about to fetch the latest stable Node.js version from the Node.js releases feed."}
+{"t": 6.95, "kind": "say", "turn": 2, "text": "I'm about to fetch the latest stable Node.js version from the Node.js releases feed."}
+{"t": 6.95, "kind": "decision", "turn": 2, "action": "fetch", "confidence": 0.44080659475743145}
+{"t": 6.95, "kind": "tool_start", "name": "fetch_url", "arg": "http://nodejs.org/en/feed/releases.xml"}
+{"t": 7.21, "kind": "tool", "name": "fetch_url", "ok": true, "chars": 3000, "arg": "http://nodejs.org/en/feed/releases.xml", "preview": "PAGE CONTENT from http://nodejs.org/en/feed/releases.xml (truncated):\n<?xml version=\"1.0\" encoding=\"utf-8\"?>\n<rss version=\"2.0\">\n <channel>\n <title>Node.js Blog: Releases</title>\n ", "sources": []}
+{"t": 7.45, "kind": "decision_call", "tokens": 5302, "questions": ["action", "skill", "fetch_url"], "ms": 244}
+{"t": 7.45, "kind": "deliberation", "turn": 3, "text": "considering the next action: finish 60%, fetch 32%, search 6% (confidence 0.51)."}
+{"t": 7.45, "kind": "say", "turn": 3, "text": "I have what I need; writing the answer now."}
+{"t": 7.45, "kind": "decision", "turn": 3, "action": "finish", "confidence": 0.5060157374022745}
+{"t": 7.45, "kind": "finish", "turn": 3}
+{"t": 7.45, "kind": "answer_start"}
+{"t": 9.03, "kind": "answer", "chars": 55}
+{"t": 9.03, "kind": "run_end", "seconds": 9.0, "turns": 3, "usd": 0.001739}

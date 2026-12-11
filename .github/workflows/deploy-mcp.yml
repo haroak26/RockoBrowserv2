@@ -1,0 +1,55 @@
+name: Deploy Waitimo MCP
+
+# Deploys the remote MCP Worker to Cloudflare. The Render API and Cloudflare
+# Pages deploy on their own; this workflow keeps mcp.waitimo.com in step with
+# workers/mcp.
+#
+# Required repository secrets:
+#   CLOUDFLARE_ACCOUNT_ID  — account id from the Cloudflare dashboard
+#   CLOUDFLARE_MCP_API_TOKEN (preferred) or CLOUDFLARE_API_TOKEN
+#     with Account > Workers Scripts: Edit, Account > Workers Routes: Edit and
+#     Zone (waitimo.com) > DNS: Edit.
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "workers/mcp/**"
+      - "shared/public-urls.ts"
+      - "wrangler.mcp.toml"
+      - "package.json"
+      - "package-lock.json"
+      - ".github/workflows/deploy-mcp.yml"
+  workflow_dispatch:
+
+concurrency:
+  group: cloudflare-mcp
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    name: Deploy MCP worker
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      deployments: write
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci --no-audit --no-fund
+
+      - name: Verify the bundle
+        run: npx wrangler deploy --config wrangler.mcp.toml --dry-run
+
+      - name: Publish to Cloudflare Workers
+        uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_MCP_API_TOKEN || secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          command: deploy --config wrangler.mcp.toml

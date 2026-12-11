@@ -1,0 +1,35 @@
+# Excludes files from the Replit deployment image (dockerignore syntax).
+# .gitignore does NOT apply to deploy images, and the workspace holds ~23 GB
+# of local tool state, which pushes the image past the 8 GiB layer limit.
+
+# Local tool / agent state and package caches
+.local
+.config
+.cache
+.tmp
+.pythonlibs
+.opencode
+opencode.json
+.rocko-code
+.agents
+.commandcode
+.dev.vars
+.wrangler
+
+# Vendored upstream opencode source tree. Only rocko-code/bin is used at
+# runtime (ROCKO_CODE_OPENCODE_BIN default is rocko-code/bin/opencode).
+rocko-code/opencode
+
+# Git metadata
+.git
+.gitignore
+
+# Local scratch / eval output
+scripts/launch-video*/*.mp4
+scripts/launch-video*/*.wav
+scripts/launch-video*/*.png
+waitimo-*.mp4
+chatgpt-plugin.zip
+
+# Uploaded user files (persisted in object storage)
+uploads

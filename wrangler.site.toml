@@ -1,0 +1,24 @@
+# Front-door Worker for free workspace sites (`<slug>.askrocko.site`).
+#
+# Pages cannot attach wildcard custom domains, so this Worker owns
+# `*.askrocko.site/*` and proxies to the `rocko-site` Pages project. It also
+# owns the bare `askrocko.site/*` route so the apex redirects to askrocko.com.
+# Deploy after the site project exists:
+#
+#   npx wrangler deploy --config wrangler.site.toml
+#
+# The zone `askrocko.site` must be active in the account and have proxied
+# wildcard and apex DNS records. `npm run site:setup` creates both.
+name = "rocko-site-proxy"
+main = "workers/site-proxy.js"
+compatibility_date = "2026-01-01"
+
+routes = [
+  { pattern = "*.askrocko.site/*", zone_name = "askrocko.site" },
+  { pattern = "askrocko.site/*", zone_name = "askrocko.site" },
+]
+
+[vars]
+SITE_ORIGIN = "https://rocko-site.pages.dev"
+SITE_DOMAIN = "askrocko.site"
+CANONICAL_ORIGIN = "https://askrocko.com"

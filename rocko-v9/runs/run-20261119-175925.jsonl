@@ -1,0 +1,30 @@
+{"t": 0.0, "kind": "run_start", "prompt": "What is the latest stable Node.js version?"}
+{"t": 0.17, "kind": "decision_call", "tokens": 174, "questions": ["useful", "mode"], "ms": 165}
+{"t": 0.17, "kind": "triage", "useful": true, "mode": "agentic", "p_useful": 0.914, "p_mode": "agentic 80%, direct 20%"}
+{"t": 1.05, "kind": "decision_call", "tokens": 3335, "questions": ["action", "skill"], "ms": 885}
+{"t": 1.05, "kind": "deliberation", "turn": 1, "text": "considering the next action: search 98%, read_skill 2% (confidence 0.97)."}
+{"t": 1.05, "kind": "decision", "turn": 1, "action": "search", "confidence": 0.9708919253067005}
+{"t": 1.05, "kind": "tool_start", "name": "web_search", "arg": "What is the latest stable Node.js version?"}
+{"t": 1.83, "kind": "tool", "name": "web_search", "ok": true, "chars": 1968, "arg": "What is the latest stable Node.js version?", "preview": "SEARCH RESULTS for \"What is the latest stable Node.js version?\":\n1. Node.js — Node.js Releases\n   https://nodejs.org/en/about/previous-releases\n   # Node.js Releases\n\nCommercial su", "sources": [{"title": "Node.js — Node.js Releases", "url": "https://nodejs.org/en/about/previous-releases", "excerpt": "# Node.js Releases\n\nCommercial support for versions past the Maintenance LTS phase is available through our [OpenJS Ecosystem Sustainability Program partners](nodejs.org/en/about/eol)\n\nMajor Node.js versions enter _Current_ release status for six months, which gives library autho"}, {"title": "http://nodejs.org/en/feed/releases.xml", "url": "http://nodejs.org/en/feed/releases.xml", "excerpt": "Node.js Blog: Releases\n\nNode.js 26.13.1 (LTS)\n\nPublished: Wed, 11 Nov 2026 16:45:20 GMT  ·  Link: nodejs.org/en/blog/release/v26.13.1\n\nNode.js 24.22.3 (LTS)\n\nPublished: Wed, 11 Nov 2026 16:45:11 GMT  ·  Link: nodejs.org/en/blog/release/v24.22.3\n\nNode.js 22.23.5 (LTS)\n\nPublished: "}, {"title": "Node.js — Run JavaScript Everywhere", "url": "https://nodejs.org/en", "excerpt": "[](github.com/nodejs/node)\n\n# Run JavaScript Everywhere\n\nNode.js® is a free, open-source, cross-platform JavaScript runtime environment\nthat lets developers create servers, web apps, command line tools and scripts.\n\n[Get Node.js®](nodejs.org/en/download) [Get Node.js®](nodejs.org"}, {"title": "Node.js", "url": "https://nodejs.org/en/blog/release", "excerpt": "[Node.js 27.0.0-alpha.0.1.1 (Alpha)](nodejs.org/en/blog/release/v27.0.0-alpha.0.1.1) [Releases](nodejs.org/en/blog/release) [Node.js 27.0.0-alpha.0.1.1 (Alpha)](nodejs.org/en/blog/release/v27.0.0-alpha.0.1.1)\n\nADH\n\nAntoine du Hamel\n\nNov 17, 2026\n\n[Node.js 27.0.0-alpha.0.1.0 (Alph"}, {"title": "Node.js — Node.js Releases", "url": "https://nodejs.org/en/about/previous-releases?trk=public_post_comment-text", "excerpt": "* Code of Conduct\n\nNode.js Releases\n\nCommercial support for versions past the Maintenance LTS phase is available through our OpenJS Ecosystem Sustainability Program partners\nMajor Node.js versions enter Current release status for six months, which gives library authors time to ad"}]}
+{"t": 1.83, "kind": "commentary", "turn": 1, "text": "I searched the web for “What is the latest stable Node.js version?” and found 5 sources."}
+{"t": 2.12, "kind": "decision_call", "tokens": 3986, "questions": ["action", "skill", "fetch_url"], "ms": 287}
+{"t": 2.12, "kind": "deliberation", "turn": 2, "text": "considering the next action: fetch 69%, search 15%, finish 15% (confidence 0.61)."}
+{"t": 2.12, "kind": "decision", "turn": 2, "action": "fetch", "confidence": 0.61299689100498}
+{"t": 2.12, "kind": "tool_start", "name": "fetch_url", "arg": "http://nodejs.org/en/feed/releases.xml"}
+{"t": 2.25, "kind": "tool", "name": "fetch_url", "ok": true, "chars": 3000, "arg": "http://nodejs.org/en/feed/releases.xml", "preview": "PAGE CONTENT from http://nodejs.org/en/feed/releases.xml (truncated):\n<?xml version=\"1.0\" encoding=\"utf-8\"?>\n<rss version=\"2.0\">\n <channel>\n <title>Node.js Blog: Releases</title>\n ", "sources": []}
+{"t": 2.25, "kind": "commentary", "turn": 2, "text": "I read nodejs.org."}
+{"t": 3.94, "kind": "decision_call", "tokens": 5218, "questions": ["action", "skill", "fetch_url"], "ms": 1694}
+{"t": 3.94, "kind": "deliberation", "turn": 3, "text": "considering the next action: fetch 61%, finish 28%, search 9% (confidence 0.51)."}
+{"t": 3.94, "kind": "decision", "turn": 3, "action": "fetch", "confidence": 0.509482861235098}
+{"t": 3.94, "kind": "commentary", "turn": 3, "text": "I couldn't find a page to read."}
+{"t": 4.16, "kind": "decision_call", "tokens": 5238, "questions": ["action", "skill", "fetch_url"], "ms": 220}
+{"t": 4.16, "kind": "deliberation", "turn": 4, "text": "considering the next action: fetch 48%, finish 44%, search 6% (confidence 0.35)."}
+{"t": 4.16, "kind": "decision", "turn": 4, "action": "fetch", "confidence": 0.3495591926883225}
+{"t": 4.16, "kind": "commentary", "turn": 4, "text": "I couldn't find a page to read."}
+{"t": 5.3, "kind": "decision_call", "tokens": 5258, "questions": ["action", "skill", "fetch_url"], "ms": 1132}
+{"t": 5.3, "kind": "deliberation", "turn": 5, "text": "considering the next action: finish 53%, fetch 38%, search 7% (confidence 0.41)."}
+{"t": 5.3, "kind": "decision", "turn": 5, "action": "finish", "confidence": 0.4092704738408618}
+{"t": 5.3, "kind": "finish", "turn": 5}
+{"t": 5.3, "kind": "answer_start"}
+{"t": 6.82, "kind": "answer", "chars": 276}
+{"t": 6.82, "kind": "run_end", "seconds": 6.8, "turns": 5, "usd": 0.001946}

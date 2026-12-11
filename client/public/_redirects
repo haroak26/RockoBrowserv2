@@ -1,0 +1,8 @@
+# Agent discovery aliases (RFC 8615 well-known location).
+/.well-known/llms.txt /llms.txt 200
+/.well-known/llms-full.txt /llms-full.txt 200
+/.well-known/agent.json /agent.json 200
+/.well-known/openapi.json /openapi.json 200
+
+# SPA fallback for app routes.
+/* /index.html 200

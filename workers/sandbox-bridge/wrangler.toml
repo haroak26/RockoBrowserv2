@@ -1,0 +1,41 @@
+name = "rocko-sandbox-bridge"
+main = "src/index.ts"
+compatibility_date = "2025-05-06"
+compatibility_flags = ["nodejs_compat"]
+workers_dev = true
+preview_urls = false
+
+[observability]
+enabled = true
+
+[[containers]]
+class_name = "Sandbox"
+image = "docker.io/cloudflare/sandbox:0.12.14"
+instance_type = "standard-1"
+max_instances = 3
+
+[[durable_objects.bindings]]
+name = "Sandbox"
+class_name = "Sandbox"
+
+[[durable_objects.bindings]]
+name = "WarmPool"
+class_name = "WarmPool"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["Sandbox"]
+
+[[migrations]]
+tag = "v2"
+new_sqlite_classes = ["WarmPool"]
+
+[triggers]
+crons = ["* * * * *"]
+
+[vars]
+SANDBOX_TRANSPORT = "rpc"
+WARM_POOL_TARGET = "0"
+WARM_POOL_REFRESH_INTERVAL = "10000"
+WARM_POOL_MAX_INSTANCES = "0"
+WARM_POOL_SCALE_BATCH_SIZE = "5"

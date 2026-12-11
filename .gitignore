@@ -1,0 +1,47 @@
+# Dependencies
+node_modules
+
+# Build output
+dist
+server/public
+
+# Env & secrets
+.env*
+!.env.example
+*.pem
+*.key
+
+# OS / editor
+.DS_Store
+*.log
+
+# Archives
+*.tar.gz
+
+# Local tooling state
+.cache
+.local
+.config
+.opencode
+opencode.json
+.rocko-code
+rocko-code/opencode
+rocko-code/bin
+.agents
+.commandcode
+.pythonlibs
+.tmp
+commandcode.png
+
+# Cloudflare local dev
+.wrangler
+.dev.vars
+
+# User uploads
+/uploads
+
+# Launch video renders (source lives in scripts/launch-video*)
+waitimo-*.mp4
+scripts/launch-video*/*.mp4
+scripts/launch-video*/*.wav
+scripts/launch-video*/poster.png

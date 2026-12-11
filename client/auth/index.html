@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Sign in | Rocko</title>
+    <meta name="description" content="Sign in or create your Rocko account." />
+    <meta name="robots" content="noindex, nofollow" />
+    <meta name="googlebot" content="noindex, nofollow" />
+    <meta name="theme-color" content="#2E933C" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" type="image/svg+xml" href="https://askrocko.com/favicon.svg?v=15" />
+    <link rel="icon" href="https://askrocko.com/favicon.ico?v=15" />
+    <link rel="apple-touch-icon" sizes="180x180" href="https://askrocko.com/apple-touch-icon.png?v=15" />
+    <script src="/devbase-init.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&family=Instrument+Serif:ital@0;1&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body>
+    <div id="root">
+      <div style="min-height:100dvh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:#f7f5f2;color:#211f1c;font-family:Inter,system-ui,sans-serif">
+        <img src="/RockoSymbol.png" alt="Rocko" width="44" height="44" style="width:44px;height:44px" />
+        <p style="margin:0;font-size:13px;color:#6b6660">Loading secure sign-in…</p>
+        <noscript style="max-width:280px;text-align:center;font-size:13px;line-height:1.6;color:#6b6660">
+          JavaScript is required to sign in. Enable it and reload this page.
+        </noscript>
+      </div>
+    </div>
+    <script type="module" src="../src/auth-main.tsx"></script>
+  </body>
+</html>

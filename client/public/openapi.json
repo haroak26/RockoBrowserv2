@@ -1,0 +1,1259 @@
+{
+  "openapi": "3.0.1",
+  "info": {
+    "title": "Rocko Public API",
+    "description": "Public Rocko endpoints plus the connected account endpoints used by the ChatGPT connector. Account access can read and create workspaces; read waitlists, stats and members; create waitlists with sections and signup form fields; publish and pause waitlists. Connectors cannot close or delete a workspace or waitlist.",
+    "version": "1.2.0",
+    "contact": {
+      "name": "Rocko",
+      "email": "hello@askrocko.com",
+      "url": "https://askrocko.com"
+    }
+  },
+  "servers": [
+    {
+      "url": "https://askrocko.com"
+    }
+  ],
+  "paths": {
+    "/api/featured": {
+      "get": {
+        "operationId": "getDevBase",
+        "summary": "List public WaitBase launches",
+        "description": "Returns the launches currently listed on WaitBase, newest first. Each launch includes its workspace, waitlist, join counts, votes, comments and launch date.",
+        "responses": {
+          "200": {
+            "description": "Public WaitBase feed.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LaunchFeed"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "WaitBase feed could not be loaded.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/public/workspaces/{workspaceSlug}/waitlists/{waitlistSlug}": {
+      "get": {
+        "operationId": "getPublicWaitlist",
+        "summary": "Get a public waitlist",
+        "description": "Returns one published waitlist's brand, content, sections, subscriber count and signup state.",
+        "parameters": [
+          {
+            "name": "workspaceSlug",
+            "in": "path",
+            "required": true,
+            "description": "Workspace slug.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "waitlistSlug",
+            "in": "path",
+            "required": true,
+            "description": "Waitlist slug.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Public waitlist payload.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicWaitlist"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The waitlist is not available.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/communities/{slug}": {
+      "get": {
+        "operationId": "getPublicCommunity",
+        "summary": "Get a public community board",
+        "description": "Returns a public community's stats, recent posts, roadmap and changelog. Private communities require member access and return 403.",
+        "parameters": [
+          {
+            "name": "slug",
+            "in": "path",
+            "required": true,
+            "description": "Community slug.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Public community payload.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicCommunity"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The community is private.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The community was not found.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/projects": {
+      "get": {
+        "operationId": "listWorkspaces",
+        "summary": "List my workspaces",
+        "description": "Lists the Rocko workspaces this connection can access. Requires a Rocko connection or MCP API key.",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Workspaces the key can access.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Workspace"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid API key.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "operationId": "createWorkspace",
+        "summary": "Create a workspace",
+        "description": "Creates a Rocko workspace with a name and optional domain, tagline, description, brand colour and logo. Use createWaitlist to add the first waitlist. Requires a Rocko connection or MCP API key with write access.",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateWorkspaceInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "The workspace was created.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Workspace"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The request body is invalid.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid connection.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The connection does not have write access.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "A workspace with this name already exists.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/waitlists": {
+      "get": {
+        "operationId": "listWaitlists",
+        "summary": "List workspace waitlists",
+        "description": "Lists every waitlist in one of the user's workspaces, including status and subscriber counts. Requires a Rocko connection or MCP API key.",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "projectId",
+            "in": "query",
+            "required": true,
+            "description": "Workspace id returned by listWorkspaces.",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Waitlists in the workspace.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Waitlist"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid API key.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The key does not have access to this workspace.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "operationId": "createWaitlist",
+        "summary": "Create a waitlist",
+        "description": "Creates a draft waitlist in a workspace with a name, optional hero copy, content sections and signup form fields. Publish it with updateWaitlistStatus. Requires a Rocko connection or MCP API key.",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateWaitlistInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "The waitlist was created in draft.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Waitlist"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The request body is invalid.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid connection.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The connection does not have access to this workspace.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The URL is already taken.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/projects/waitlist-stats": {
+      "get": {
+        "operationId": "getWorkspaceStats",
+        "summary": "Get workspace stats",
+        "description": "Returns waitlist and subscriber totals, the last seven days of signups, and recent members for a workspace. Requires a Rocko connection or MCP API key.",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "projectId",
+            "in": "query",
+            "required": true,
+            "description": "Workspace id returned by listWorkspaces.",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Workspace statistics.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WorkspaceStats"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid API key.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The key does not have access to this workspace.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/waitlists/{waitlistId}/subscribers": {
+      "get": {
+        "operationId": "listWaitlistMembers",
+        "summary": "List waitlist members",
+        "description": "Returns member emails, names, statuses, positions and community status. Contains personal data; use only for the authenticated workspace. Requires a Rocko connection or MCP API key.",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "waitlistId",
+            "in": "path",
+            "required": true,
+            "description": "Waitlist id returned by listWaitlists.",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "description": "Page number.",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "default": 1
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "description": "Members per page.",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 50,
+              "default": 20
+            }
+          },
+          {
+            "name": "status",
+            "in": "query",
+            "description": "Filter by waitlist status.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "pending",
+                "confirmed",
+                "unsubscribed"
+              ]
+            }
+          },
+          {
+            "name": "q",
+            "in": "query",
+            "description": "Search email or name.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "A page of waitlist members.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MemberPage"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid API key.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/waitlists/{waitlistId}/status": {
+      "patch": {
+        "operationId": "updateWaitlistStatus",
+        "summary": "Publish or pause a waitlist",
+        "description": "Moves a waitlist between draft, published and paused. Publishing makes the page live and accepts signups; pausing stops new signups. Closing is permanent and is not available through the connector.",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "waitlistId",
+            "in": "path",
+            "required": true,
+            "description": "Waitlist id returned by listWaitlists or createWaitlist.",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateWaitlistStatusInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The waitlist status was updated.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Waitlist"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The status is invalid.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid connection.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The connection cannot access this waitlist or tried to close it.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The waitlist was not found.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The waitlist is permanently closed and cannot be reopened.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "bearerAuth": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "Rocko OAuth access token or MCP API key"
+      }
+    },
+    "schemas": {
+      "Error": {
+        "type": "object",
+        "properties": {
+          "message": {
+            "type": "string"
+          },
+          "code": {
+            "type": "string"
+          }
+        }
+      },
+      "Launch": {
+        "type": "object",
+        "required": [
+          "id",
+          "title",
+          "description",
+          "workspaceName",
+          "workspaceSlug",
+          "waitlistName",
+          "waitlistSlug",
+          "usersNeeded",
+          "joined",
+          "votes",
+          "comments",
+          "createdAt"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "title": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "workspaceName": {
+            "type": "string"
+          },
+          "workspaceSlug": {
+            "type": "string"
+          },
+          "workspaceLogoUrl": {
+            "type": "string",
+            "nullable": true
+          },
+          "imageUrls": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "waitlistName": {
+            "type": "string"
+          },
+          "waitlistSlug": {
+            "type": "string"
+          },
+          "usersNeeded": {
+            "type": "integer"
+          },
+          "joined": {
+            "type": "integer"
+          },
+          "votes": {
+            "type": "integer"
+          },
+          "comments": {
+            "type": "integer"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "LaunchFeed": {
+        "type": "object",
+        "required": [
+          "launches"
+        ],
+        "properties": {
+          "launches": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Launch"
+            }
+          }
+        }
+      },
+      "PublicWaitlist": {
+        "type": "object",
+        "required": [
+          "slug",
+          "workspaceSlug",
+          "name",
+          "status"
+        ],
+        "properties": {
+          "slug": {
+            "type": "string"
+          },
+          "workspaceSlug": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          },
+          "template": {
+            "type": "string"
+          },
+          "config": {
+            "type": "object",
+            "additionalProperties": true
+          },
+          "subscriberCount": {
+            "type": "integer"
+          },
+          "acceptingSignups": {
+            "type": "boolean"
+          },
+          "full": {
+            "type": "boolean"
+          },
+          "cap": {
+            "type": "integer",
+            "nullable": true
+          },
+          "productUrl": {
+            "type": "string",
+            "nullable": true
+          },
+          "communitySlug": {
+            "type": "string",
+            "nullable": true
+          }
+        }
+      },
+      "PublicCommunity": {
+        "type": "object",
+        "required": [
+          "community"
+        ],
+        "properties": {
+          "community": {
+            "type": "object",
+            "additionalProperties": true
+          },
+          "workspaceSlug": {
+            "type": "string"
+          },
+          "stats": {
+            "type": "object",
+            "additionalProperties": true
+          },
+          "posts": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          },
+          "roadmap": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          },
+          "changelog": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          }
+        }
+      },
+      "CreateWorkspaceInput": {
+        "type": "object",
+        "required": [
+          "name"
+        ],
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 80,
+            "description": "Workspace name."
+          },
+          "domain": {
+            "type": "string",
+            "maxLength": 300,
+            "description": "Optional product domain, e.g. acme.com."
+          },
+          "tagline": {
+            "type": "string",
+            "maxLength": 120,
+            "description": "Optional one-line tagline."
+          },
+          "description": {
+            "type": "string",
+            "maxLength": 600,
+            "description": "Optional longer workspace description."
+          },
+          "brandColor": {
+            "type": "string",
+            "maxLength": 20,
+            "description": "Optional hex brand colour, e.g. #2E933C."
+          },
+          "logoUrl": {
+            "type": "string",
+            "maxLength": 1000,
+            "description": "Optional public https logo URL."
+          }
+        }
+      },
+      "Workspace": {
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "slug"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string"
+          },
+          "slug": {
+            "type": "string"
+          },
+          "role": {
+            "type": "string",
+            "nullable": true
+          },
+          "stage": {
+            "type": "string",
+            "nullable": true
+          },
+          "domain": {
+            "type": "string",
+            "nullable": true
+          },
+          "tagline": {
+            "type": "string",
+            "nullable": true
+          },
+          "description": {
+            "type": "string",
+            "nullable": true
+          },
+          "brandColor": {
+            "type": "string",
+            "nullable": true
+          },
+          "logoUrl": {
+            "type": "string",
+            "nullable": true
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          }
+        }
+      },
+      "Waitlist": {
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "slug",
+          "status"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string"
+          },
+          "slug": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          },
+          "template": {
+            "type": "string"
+          },
+          "subscriberCount": {
+            "type": "integer"
+          },
+          "pendingCount": {
+            "type": "integer"
+          },
+          "publishedAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          }
+        }
+      },
+      "WorkspaceStats": {
+        "type": "object",
+        "properties": {
+          "waitlists": {
+            "type": "object",
+            "additionalProperties": true
+          },
+          "series": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          },
+          "subscribers": {
+            "type": "object",
+            "additionalProperties": true
+          },
+          "recent": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          }
+        }
+      },
+      "Member": {
+        "type": "object",
+        "required": [
+          "id",
+          "email",
+          "status"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "email": {
+            "type": "string",
+            "format": "email"
+          },
+          "name": {
+            "type": "string",
+            "nullable": true
+          },
+          "status": {
+            "type": "string"
+          },
+          "position": {
+            "type": "integer",
+            "nullable": true
+          },
+          "communityStatus": {
+            "type": "string",
+            "nullable": true
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          }
+        }
+      },
+      "MemberPage": {
+        "type": "object",
+        "required": [
+          "total",
+          "page",
+          "limit",
+          "hasMore",
+          "members"
+        ],
+        "properties": {
+          "total": {
+            "type": "integer"
+          },
+          "page": {
+            "type": "integer"
+          },
+          "limit": {
+            "type": "integer"
+          },
+          "hasMore": {
+            "type": "boolean"
+          },
+          "members": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Member"
+            }
+          }
+        }
+      },
+      "WaitlistSectionInput": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "text",
+              "features",
+              "faq",
+              "quote",
+              "steps",
+              "stats",
+              "testimonials",
+              "image",
+              "cta",
+              "footer"
+            ],
+            "description": "Section layout."
+          },
+          "heading": {
+            "type": "string",
+            "maxLength": 90,
+            "description": "Section heading."
+          },
+          "body": {
+            "type": "string",
+            "maxLength": 600,
+            "description": "Section body copy."
+          },
+          "items": {
+            "type": "array",
+            "maxItems": 8,
+            "description": "Items for list-style sections.",
+            "items": {
+              "type": "object",
+              "required": [
+                "title"
+              ],
+              "properties": {
+                "title": {
+                  "type": "string",
+                  "maxLength": 90,
+                  "description": "Item title."
+                },
+                "body": {
+                  "type": "string",
+                  "maxLength": 400,
+                  "description": "Item body."
+                },
+                "role": {
+                  "type": "string",
+                  "maxLength": 80,
+                  "description": "Optional role or label."
+                }
+              }
+            }
+          }
+        }
+      },
+      "WaitlistFieldInput": {
+        "type": "object",
+        "required": [
+          "key",
+          "label"
+        ],
+        "properties": {
+          "key": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 40,
+            "pattern": "^[a-z][a-z0-9_]*$",
+            "description": "Field variable, e.g. name or company."
+          },
+          "label": {
+            "type": "string",
+            "maxLength": 60,
+            "description": "Field label."
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "text",
+              "email",
+              "url",
+              "select",
+              "longtext"
+            ],
+            "description": "Input type."
+          },
+          "required": {
+            "type": "boolean",
+            "description": "Whether the field is required."
+          },
+          "placeholder": {
+            "type": "string",
+            "maxLength": 120,
+            "description": "Placeholder text."
+          },
+          "options": {
+            "type": "array",
+            "maxItems": 12,
+            "description": "Choices for a select field.",
+            "items": {
+              "type": "string",
+              "maxLength": 60
+            }
+          }
+        }
+      },
+      "CreateWaitlistInput": {
+        "type": "object",
+        "required": [
+          "projectId",
+          "name"
+        ],
+        "properties": {
+          "projectId": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Workspace id returned by listWorkspaces."
+          },
+          "name": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 60,
+            "description": "Waitlist name."
+          },
+          "template": {
+            "type": "string",
+            "enum": [
+              "round",
+              "launch"
+            ],
+            "description": "Page template: round (classic card) or launch (split layout)."
+          },
+          "content": {
+            "type": "object",
+            "description": "Optional hero copy.",
+            "properties": {
+              "eyebrow": {
+                "type": "string",
+                "maxLength": 60,
+                "description": "Small label above the headline."
+              },
+              "headline": {
+                "type": "string",
+                "maxLength": 140,
+                "description": "Main headline."
+              },
+              "subheadline": {
+                "type": "string",
+                "maxLength": 400,
+                "description": "Supporting copy."
+              },
+              "ctaLabel": {
+                "type": "string",
+                "maxLength": 40,
+                "description": "Signup button label."
+              },
+              "note": {
+                "type": "string",
+                "maxLength": 200,
+                "description": "Small note below the form."
+              }
+            }
+          },
+          "sections": {
+            "type": "array",
+            "maxItems": 10,
+            "description": "Content sections shown below the hero.",
+            "items": {
+              "$ref": "#/components/schemas/WaitlistSectionInput"
+            }
+          },
+          "fields": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 8,
+            "description": "Signup form fields. A required email field is added if omitted.",
+            "items": {
+              "$ref": "#/components/schemas/WaitlistFieldInput"
+            }
+          }
+        }
+      },
+      "UpdateWaitlistStatusInput": {
+        "type": "object",
+        "required": [
+          "status"
+        ],
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "draft",
+              "published",
+              "paused"
+            ],
+            "description": "Target status. Closed is not permitted through the connector."
+          }
+        }
+      }
+    }
+  }
+}

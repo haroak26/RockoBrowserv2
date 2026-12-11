@@ -1,0 +1,133 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ──────────────────────────────────────────────────────────────────────────
+   EMBEDDABLE WIDGET STYLESHEET
+   The widget renders inside a shadow root on the customer's site, so this
+   file re-declares the app's design tokens on `:host` and pulls in only the
+   Tailwind layers the widget tree needs. The compiled CSS is inlined into
+   `widget.js` at build time (see vite.widget.config.ts).
+   Tokens mirror client/src/index.css (:root, light theme).
+   ────────────────────────────────────────────────────────────────────────── */
+
+:host {
+  /* Neutrals (ink + surface) */
+  --background: 0 0% 100%;
+  --foreground: 0 0% 11%;
+
+  --secondary: 220 14% 96%;
+  --secondary-foreground: 0 0% 11%;
+  --grey-page: 0 0% 100%;
+  --page-bg: var(--grey-page);
+  --card: 0 0% 100%;
+  --card-foreground: 0 0% 11%;
+  --card-border: var(--secondary);
+
+  --surface: 0 0% 100%;
+  --surface-muted: var(--secondary);
+  --surface-subtle: var(--secondary);
+  --surface-hover: var(--secondary);
+  --surface-hover-strong: var(--secondary);
+  --surface-active: var(--secondary);
+  --surface-deep: var(--secondary);
+  --card-fill: 0 0% 100%;
+  --card-divider: 0 0% 94.1%;
+  --sidebar-bg: 0 0% 98.4%;
+  --sidebar-hover: 0 0% 94.1%;
+
+  --muted: var(--secondary);
+  --muted-foreground: 220 6% 46%;
+
+  --fg-strong: 0 0% 11%;
+  --fg-default: 0 0% 11%;
+  --fg-soft: 0 0% 27%;
+  --fg-muted: 225 5% 48%;
+  --fg-secondary: 240 4% 54%;
+  --fg-subtle: 225 6% 57%;
+  --fg-faint: 220 8% 58%;
+  --fg-warm: 0 0% 45%;
+
+  --border: var(--secondary);
+  --border-subtle: var(--secondary);
+  --border-strong: var(--secondary);
+  --input: var(--secondary);
+
+  /* Brand, Rocko green */
+  --brand: 128.3 52.3% 37.8%;
+  --brand-foreground: 0 0% 100%;
+  --brand-muted: 128.3 52.3% 37.8% / 0.1;
+  --brand-border: 128.3 52.3% 37.8% / 0.28;
+  --brand-hover: 128.3 52.3% 30%;
+  --brand-soft: 128.3 52.3% 50%;
+  --brand-soft-hover: 128.3 52.3% 30%;
+
+  --charcoal: 0 0% 11%;
+  --brand-charcoal: 128.3 45% 10%;
+
+  --toggle-on: 0 0% 11%;
+
+  --blue: 128.3 52.3% 37.8%;
+  --blue-muted: 128.3 45% 92%;
+  --blue-border: 128.3 40% 80%;
+  --blue-hover: 128.3 52.3% 30%;
+
+  /* Semantic */
+  --success: 152 60% 40%;
+  --success-muted: 152 60% 40% / 0.1;
+  --warning: 32 92% 48%;
+  --warning-muted: 32 92% 48% / 0.12;
+  --danger: 0 72% 51%;
+  --danger-muted: 0 72% 51% / 0.08;
+  --destructive: 0 72% 51%;
+  --destructive-foreground: 0 0% 100%;
+  --info: 204 42% 27%;
+  --info-muted: 204 42% 27% / 0.1;
+
+  --primary: 128.3 52.3% 37.8%;
+  --primary-foreground: 0 0% 100%;
+
+  --accent: var(--secondary);
+  --accent-foreground: 0 0% 11%;
+
+  --ring: 0 0% 11%;
+
+  --font-mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+}
+
+@layer base {
+  :host {
+    display: block;
+    font-family: 'Inter', ui-sans-serif, system-ui, sans-serif;
+    font-feature-settings: "cv02", "cv03", "cv04", "cv11", "calt", "liga", "kern";
+    font-size: 16px;
+    line-height: 1.5;
+    color: hsl(var(--foreground));
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+  }
+
+  :host * {
+    border-color: hsl(var(--border));
+    scrollbar-width: none;
+  }
+  :host *::-webkit-scrollbar {
+    display: none;
+  }
+
+  :host ::selection {
+    background: hsl(var(--brand) / 0.18);
+  }
+
+  :host h1,
+  :host h2,
+  :host h3,
+  :host h4,
+  :host h5,
+  :host h6 {
+    font-family: 'Inter', ui-sans-serif, system-ui, sans-serif;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+  }
+}

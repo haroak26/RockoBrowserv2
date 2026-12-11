@@ -1,0 +1,22 @@
+{
+  "schema_version": "v1",
+  "name_for_human": "Rocko",
+  "name_for_model": "waitimo",
+  "description_for_human": "Browse DevBase launches, read waitlists and communities, or connect your account to create workspaces and publish waitlists with ChatGPT.",
+  "description_for_model": "Rocko is the early-access platform for product launches. Use this connector to browse public DevBase launches, read a public waitlist page, and read a public community board with posts, roadmap and changelog. After the user connects through Rocko OAuth, also list the user's workspaces, waitlists, workspace stats and waitlist members; create workspaces with a name, domain, tagline and brand; create draft waitlists with a name, content sections and signup form fields; publish those waitlists; and pause signups. Only create, publish or pause when the user asks. The connector cannot close or delete a workspace or waitlist, send email, change billing or manage the account. Access can be revoked in Rocko Account → Connectors. Never use public endpoints for private workspaces or personal data.",
+  "auth": {
+    "type": "oauth",
+    "client_url": "https://askrocko.com/oauth/authorize",
+    "scope": "read write",
+    "authorization_url": "https://askrocko.com/api/oauth/token",
+    "authorization_content_type": "application/json"
+  },
+  "api": {
+    "type": "openapi",
+    "url": "https://askrocko.com/openapi.json",
+    "has_user_authentication": true
+  },
+  "logo_url": "https://askrocko.com/icon-512.png",
+  "contact_email": "hello@askrocko.com",
+  "legal_info_url": "https://askrocko.com/terms"
+}

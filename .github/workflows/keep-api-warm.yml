@@ -1,0 +1,16 @@
+name: Keep API warm
+
+# Render free instances spin down after ~15 minutes without traffic, so the
+# next visit pays a cold start. A light ping every 10 minutes keeps the API
+# responsive. The request goes through the Pages proxy, same as real traffic.
+on:
+  schedule:
+    - cron: "*/10 * * * *"
+  workflow_dispatch: {}
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Ping the health endpoint
+        run: curl -fsS --max-time 45 https://waitimo.com/api/health > /dev/null
