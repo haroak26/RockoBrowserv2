@@ -768,6 +768,8 @@ async function launchChrome(sandbox: Sandbox, os: BrowserOs): Promise<void> {
       "--disable-features=CalculateNativeWinOcclusion,WebContentsForceDark,PrivacySandboxSettings4,SearchEngineChoice",
       "--force-color-profile=srgb",
       "--force-device-scale-factor=1",
+      "--lang=en-GB",
+      "--accept-lang=en-GB,en-US,en",
       // Fullscreen hides the desktop wallpaper, dock and menu bar, so the
       // stream is all browser and no pixel is spent on macOS chrome.
       "--start-fullscreen",
@@ -823,7 +825,7 @@ async function launchChrome(sandbox: Sandbox, os: BrowserOs): Promise<void> {
   }
 
   await sandbox.process.start(
-    `exec google-chrome --no-sandbox --test-type --disable-dev-shm-usage --disable-gpu --start-maximized --window-position=0,0 --window-size=${width},${height} --lang=en-US --accept-lang=en-US,en --force-color-profile=srgb --force-device-scale-factor=1 --no-first-run --no-default-browser-check --disable-infobars --disable-backgrounding-occluded-windows --disable-background-timer-throttling --disable-renderer-backgrounding --disable-sync --user-data-dir=${LINUX_HOME}/.config/rocko-chrome ${shellQuote(config.homeUrl)} >> /tmp/rocko-browser-chrome.log 2>&1`,
+    `exec google-chrome --no-sandbox --test-type --disable-dev-shm-usage --disable-gpu --start-maximized --window-position=0,0 --window-size=${width},${height} --lang=en-GB --accept-lang=en-GB,en-US,en --force-color-profile=srgb --force-device-scale-factor=1 --no-first-run --no-default-browser-check --disable-infobars --disable-backgrounding-occluded-windows --disable-background-timer-throttling --disable-renderer-backgrounding --disable-sync --user-data-dir=${LINUX_HOME}/.config/rocko-chrome ${shellQuote(config.homeUrl)} >> /tmp/rocko-browser-chrome.log 2>&1`,
     { env: LINUX_ENV, cwd: LINUX_HOME },
   );
   // Chrome maps its window a moment after the process starts. Poll for it so

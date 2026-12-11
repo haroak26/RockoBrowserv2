@@ -276,7 +276,6 @@ export function BrowserPage() {
                     password={session.password}
                     interactive
                     crisp
-                    resizeSession={session.os === "linux"}
                     onReady={handleVncReady}
                     onError={handleVncError}
                   />
