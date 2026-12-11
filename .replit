@@ -47,7 +47,12 @@ timeoutMs = 120000
 
 [deployment]
 build = "npm run build"
-run = "NODE_ENV=production SERVE_STATIC=false node dist/server/index.cjs"
+# `npm run build` builds both halves: the SPA into dist/public and the server
+# into dist/server/index.cjs. Replit deployments are a single origin, so the
+# server must serve the SPA too — with SERVE_STATIC=false every page request
+# (including "/") fell through to "Cannot GET /" and the deployment health
+# check failed, which is what surfaced as a connection reset on the domain.
+run = "NODE_ENV=production node dist/server/index.cjs"
 deploymentTarget = "cloudrun"
 
 [[ports]]
